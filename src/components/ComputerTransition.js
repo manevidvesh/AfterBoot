@@ -43,9 +43,6 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
   });
 
   window.setTimeout(() => {
-    if (commandManager) {
-      commandManager.completeCommand('cmd_wait_boot');
-    }
     onComplete();
   }, 900 + lines.length * 450 + 650);
 }

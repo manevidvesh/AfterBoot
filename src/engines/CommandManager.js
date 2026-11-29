@@ -36,19 +36,11 @@ export const COMMAND_SEQUENCE = [
     phase: 'room',
     weird: false
   },
-  {
-    id: 'cmd_wait_boot',
-    number: 'COMMAND 05',
-    text: 'Wait for it to start.',
-    hint: 'Hold still for a moment as the old monitor warms up...',
-    phase: 'transition',
-    weird: false
-  },
 
   // Love Story & Nostalgic Desktop Exploration (Stages 1-3)
   {
     id: 'cmd_open_tara',
-    number: 'COMMAND 06',
+    number: 'COMMAND 05',
     text: 'Open the folder named TARA.',
     hint: 'Double-click the TARA folder on the desktop. If it asks for a PIN, check the NOTHING folder.',
     phase: 'desktop',
@@ -56,7 +48,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_view_photos',
-    number: 'COMMAND 07',
+    number: 'COMMAND 06',
     text: 'Look through the photographs.',
     hint: 'Open TARA → photos (or Photo Album) and look at a couple of old snapshots.',
     phase: 'desktop',
@@ -64,7 +56,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_open_chat',
-    number: 'COMMAND 08',
+    number: 'COMMAND 07',
     text: "Maybe there's something in the old chats.",
     hint: 'Open Keepsake Chat and type anything to search saved conversations with Tara.',
     phase: 'desktop',
@@ -72,7 +64,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_check_music',
-    number: 'COMMAND 09',
+    number: 'COMMAND 08',
     text: 'Check the music folder.',
     hint: 'Open OUR_SONGS on the desktop (or inside TARA) and play a track.',
     phase: 'desktop',
@@ -80,7 +72,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_identify_song',
-    number: 'COMMAND 10',
+    number: 'COMMAND 09',
     text: 'Listen to the untitled recording.',
     hint: 'Play track 04 in Tape Player and identify its real title (clue: ticket_stub_back.txt).',
     phase: 'desktop',
@@ -90,7 +82,7 @@ export const COMMAND_SEQUENCE = [
   // Evolving Unusual & Psychological Horror Commands (Stages 4-6)
   {
     id: 'cmd_open_forgotten',
-    number: 'COMMAND 11',
+    number: 'COMMAND 10',
     text: 'Open the folder you just ignored. That file wasn\'t there before.',
     hint: 'A new folder named FORGOTTEN appeared on the desktop.',
     phase: 'desktop',
@@ -98,7 +90,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_look_photo_again',
-    number: 'COMMAND 12',
+    number: 'COMMAND 11',
     text: 'Look at the photograph again. Dhruv, don\'t look away.',
     hint: 'Open corrupted_photo.puzzle inside FORGOTTEN (or check Photo Album) and piece the Observatory sky back together.',
     phase: 'desktop',
@@ -106,7 +98,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_repair_fragments',
-    number: 'COMMAND 13',
+    number: 'COMMAND 12',
     text: "Don't close that window. Put everything back in order.",
     hint: 'Finish repairing broken_tape.puzzle and unlock_last_memory.key inside FORGOTTEN.',
     phase: 'desktop',
@@ -114,7 +106,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_open_last_memory',
-    number: 'COMMAND 14',
+    number: 'COMMAND 13',
     text: 'Open THE_LAST_MEMORY.',
     hint: 'Open THE_LAST_MEMORY on the desktop.',
     phase: 'desktop',
@@ -122,7 +114,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_read_reveal',
-    number: 'COMMAND 15',
+    number: 'COMMAND 14',
     text: 'Read what you left behind.',
     hint: 'Open calendar_entries.txt or after_october_log.txt inside THE_LAST_MEMORY.',
     phase: 'desktop',
@@ -130,7 +122,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_listen_final',
-    number: 'COMMAND 16',
+    number: 'COMMAND 15',
     text: 'Listen to TARA_LAST_RECORDING.wav.',
     hint: 'Open TARA_LAST_RECORDING.wav inside THE_LAST_MEMORY.',
     phase: 'desktop',
@@ -200,7 +192,6 @@ export class CommandManager {
     if (this.state.roomComputerInspected) completed.add('cmd_inspect_table');
     if (this.state.booted) {
       completed.add('cmd_turn_on_computer');
-      completed.add('cmd_wait_boot');
     }
     if (this.state.completedPuzzles.includes('tara_password')) completed.add('cmd_open_tara');
     if (this.state.viewedMemories.filter((m) => m.startsWith('photo_')).length >= 2) {
@@ -289,7 +280,9 @@ export class CommandManager {
       return;
     }
 
-    const objNum = cmd.number.replace('COMMAND', 'OBJECTIVE');
+    const stepIndex = Math.min(this.state.commandStep || 0, COMMAND_SEQUENCE.length - 1);
+    const stepNum = stepIndex + 1;
+    const objNum = `OBJECTIVE ${String(stepNum).padStart(2, '0')}`;
     const displayText = this.glitchOverrideText || cmd.text;
     const isWeird = Boolean(cmd.weird || this.glitchOverrideText);
 
@@ -297,7 +290,7 @@ export class CommandManager {
       <aside class="command-hud ${isWeird ? 'weird' : ''} ${glitchAnim ? 'glitching' : ''}" aria-live="polite">
         <div class="command-hud-head">
           <span>${objNum}</span>
-          <span>${this.state.completedCommands.length} / ${COMMAND_SEQUENCE.length}</span>
+          <span>${stepNum} / ${COMMAND_SEQUENCE.length}</span>
         </div>
         <div class="command-hud-text">${objNum}: ${displayText}</div>
         ${this.showHint ? `<div class="command-hud-hint">Hint: ${cmd.hint}</div>` : ''}

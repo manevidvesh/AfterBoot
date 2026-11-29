@@ -4,6 +4,90 @@
 
 import { FINAL_RECORDING_LINES } from '../data/memoryDatabase.js';
 import { SoundEngine } from '../engines/SoundEngine.js';
+import { RoomScene } from './RoomScene.js';
+
+export async function mountWalkToComputerCutscene(root, { onComplete }) {
+  root.innerHTML = `
+    <div class="room-shell" id="cutscene-walk-shell">
+      <canvas class="room-canvas" id="cutscene-walk-canvas"></canvas>
+      <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(12,15,22,0.88); color:#f3ede0; padding:8px 16px; border:1px solid rgba(232,199,136,0.35); font-family:var(--font-hand); font-size:15px; z-index:7600; text-align:center;">
+        Dhruv walks back up to the glowing computer...
+      </div>
+      <button class="room-mini-btn" id="cutscene-skip-btn" style="position:fixed; bottom:24px; right:20px; z-index:7700; padding:6px 12px;">Skip</button>
+    </div>
+  `;
+
+  const canvas = document.getElementById('cutscene-walk-canvas');
+  let scene = null;
+  try {
+    const { RoomScene3D } = await import('./RoomScene3D.js');
+    scene = new RoomScene3D(canvas);
+  } catch {
+    scene = new RoomScene(canvas);
+  }
+
+  let finished = false;
+  let rafId = 0;
+  let zoomTriggered = false;
+  const startTime = performance.now();
+
+  const player = {
+    x: 455,
+    y: 495,
+    facing: 'up',
+    moving: true,
+    stepPhase: 0
+  };
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    scene?.dispose?.();
+    onComplete();
+  };
+
+  document.getElementById('cutscene-skip-btn')?.addEventListener('click', () => {
+    SoundEngine.playClick();
+    finish();
+  });
+
+  const walkDuration = 2100;
+  const loop = (now) => {
+    if (finished) return;
+    const elapsed = now - startTime;
+    const t = Math.min(1, elapsed / walkDuration);
+
+    player.x = 455 + (525 - 455) * t;
+    player.y = 495 + (355 - 495) * t;
+    player.moving = t < 1;
+    player.stepPhase = elapsed * 0.008;
+
+    scene.render({
+      player,
+      nearestObj: null,
+      stage: 6,
+      highlightComputer: true,
+      computerOn: true,
+      photoBlink: false,
+      chairDisplaced: false,
+      timeSec: elapsed / 1000
+    });
+
+    if (t >= 1 && !zoomTriggered) {
+      zoomTriggered = true;
+      if (scene.triggerZoomToComputer) {
+        scene.triggerZoomToComputer(finish);
+      } else {
+        window.setTimeout(finish, 450);
+      }
+    }
+
+    rafId = requestAnimationFrame(loop);
+  };
+
+  rafId = requestAnimationFrame(loop);
+}
 
 export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, onNewGame, onMainMenu }) {
   SoundEngine.stopAmbient();

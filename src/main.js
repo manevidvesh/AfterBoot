@@ -30,7 +30,11 @@ import {
   renderFinalPhrasePuzzle,
   renderSettingsWindow
 } from './components/SystemTools.js';
-import { mountLastRecording, mountNightSkyScene } from './components/EndingSequence.js';
+import {
+  mountWalkToComputerCutscene,
+  mountLastRecording,
+  mountNightSkyScene
+} from './components/EndingSequence.js';
 
 const rootEl = document.getElementById('app-root');
 const commandHudRoot = document.getElementById('command-hud-root');
@@ -319,23 +323,27 @@ function launchLastRecordingStage7() {
   document.body.setAttribute('data-stage', '7');
   persist();
 
-  mountLastRecording(rootEl, {
-    onBackToDesktop: () => {
-      if (state.stage >= 7) state.stage = 6;
-      document.body.setAttribute('data-stage', String(state.stage));
-      glitchEngine.setIntensityForStage(state.stage);
-      persist();
-      mountDesktopEnvironment();
-    },
-    onShutdownToEnding: () => {
-      state.endingReached = true;
-      state.stage = 8;
-      document.body.setAttribute('data-stage', '8');
-      glitchEngine.setIntensity(0);
-      persist();
-    },
-    onMainMenu: returnToMainMenu,
-    onNewGame: resetEntireGame
+  mountWalkToComputerCutscene(rootEl, {
+    onComplete: () => {
+      mountLastRecording(rootEl, {
+        onBackToDesktop: () => {
+          if (state.stage >= 7) state.stage = 6;
+          document.body.setAttribute('data-stage', String(state.stage));
+          glitchEngine.setIntensityForStage(state.stage);
+          persist();
+          mountDesktopEnvironment();
+        },
+        onShutdownToEnding: () => {
+          state.endingReached = true;
+          state.stage = 8;
+          document.body.setAttribute('data-stage', '8');
+          glitchEngine.setIntensity(0);
+          persist();
+        },
+        onMainMenu: returnToMainMenu,
+        onNewGame: resetEntireGame
+      });
+    }
   });
 }
 
