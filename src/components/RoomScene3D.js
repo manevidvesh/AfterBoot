@@ -219,6 +219,19 @@ export class RoomScene3D {
     };
   }
 
+  triggerZoomToWindow(onDone) {
+    this.zoomAnim = {
+      start: performance.now(),
+      duration: 900,
+      fromPos: this.camera.position.clone(),
+      fromTarget: this.camTarget.clone(),
+      toPos: new THREE.Vector3(-2.55, 1.68, -0.85),
+      toTarget: new THREE.Vector3(-3.2, 1.92, -2.2),
+      done: false,
+      onDone
+    };
+  }
+
   screenToWorld(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(

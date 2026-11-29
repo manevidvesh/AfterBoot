@@ -31,7 +31,7 @@ import {
   renderSettingsWindow
 } from './components/SystemTools.js';
 import {
-  mountWalkToComputerCutscene,
+  mountWalkToWindowCutscene,
   mountLastRecording,
   mountNightSkyScene
 } from './components/EndingSequence.js';
@@ -323,7 +323,7 @@ function launchLastRecordingStage7() {
   document.body.setAttribute('data-stage', '7');
   persist();
 
-  mountWalkToComputerCutscene(rootEl, {
+  mountWalkToWindowCutscene(rootEl, {
     onComplete: () => {
       mountLastRecording(rootEl, {
         onBackToDesktop: () => {

@@ -6,12 +6,12 @@ import { FINAL_RECORDING_LINES } from '../data/memoryDatabase.js';
 import { SoundEngine } from '../engines/SoundEngine.js';
 import { RoomScene } from './RoomScene.js';
 
-export async function mountWalkToComputerCutscene(root, { onComplete }) {
+export async function mountWalkToWindowCutscene(root, { onComplete }) {
   root.innerHTML = `
     <div class="room-shell" id="cutscene-walk-shell">
       <canvas class="room-canvas" id="cutscene-walk-canvas"></canvas>
       <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(12,15,22,0.88); color:#f3ede0; padding:8px 16px; border:1px solid rgba(232,199,136,0.35); font-family:var(--font-hand); font-size:15px; z-index:7600; text-align:center;">
-        Dhruv walks back up to the glowing computer...
+        Dhruv walks over to the bedroom window and looks outside...
       </div>
       <button class="room-mini-btn" id="cutscene-skip-btn" style="position:fixed; bottom:24px; right:20px; z-index:7700; padding:6px 12px;">Skip</button>
     </div>
@@ -32,9 +32,9 @@ export async function mountWalkToComputerCutscene(root, { onComplete }) {
   const startTime = performance.now();
 
   const player = {
-    x: 455,
-    y: 495,
-    facing: 'up',
+    x: 520,
+    y: 360,
+    facing: 'left',
     moving: true,
     stepPhase: 0
   };
@@ -52,14 +52,15 @@ export async function mountWalkToComputerCutscene(root, { onComplete }) {
     finish();
   });
 
-  const walkDuration = 2100;
+  const walkDuration = 2400;
   const loop = (now) => {
     if (finished) return;
     const elapsed = now - startTime;
     const t = Math.min(1, elapsed / walkDuration);
 
-    player.x = 455 + (525 - 455) * t;
-    player.y = 495 + (355 - 495) * t;
+    player.x = 520 + (245 - 520) * t;
+    player.y = 360 + (280 - 360) * t;
+    player.facing = t < 0.85 ? 'left' : 'up';
     player.moving = t < 1;
     player.stepPhase = elapsed * 0.008;
 
@@ -67,7 +68,7 @@ export async function mountWalkToComputerCutscene(root, { onComplete }) {
       player,
       nearestObj: null,
       stage: 6,
-      highlightComputer: true,
+      highlightComputer: false,
       computerOn: true,
       photoBlink: false,
       chairDisplaced: false,
@@ -76,8 +77,8 @@ export async function mountWalkToComputerCutscene(root, { onComplete }) {
 
     if (t >= 1 && !zoomTriggered) {
       zoomTriggered = true;
-      if (scene.triggerZoomToComputer) {
-        scene.triggerZoomToComputer(finish);
+      if (scene.triggerZoomToWindow) {
+        scene.triggerZoomToWindow(finish);
       } else {
         window.setTimeout(finish, 450);
       }
