@@ -26,7 +26,7 @@
   --titlebar-active: linear-gradient(90deg, #5c7c9e 0%, #9b7d8e 60%, #d4949c 100%);
   --titlebar-inactive: linear-gradient(90deg, #a69b8d 0%, #c4b8a8 100%);
   --titlebar-ink: #fffaf4;
-  --crt-opacity: 0.14;
+  --crt-opacity: 0.04;
   --crt-vignette: rgba(45, 30, 18, 0.24);
   --wallpaper-filter: saturate(1) brightness(1);
 }
@@ -41,7 +41,7 @@ body[data-stage="3"] {
   --surface-deep: #d2cabd;
   --accent: #b86674;
   --titlebar-active: linear-gradient(90deg, #4b6584 0%, #7d6b80 65%, #b37e88 100%);
-  --crt-opacity: 0.18;
+  --crt-opacity: 0.05;
   --wallpaper-filter: saturate(0.88) brightness(0.96);
 }
 
@@ -65,7 +65,7 @@ body[data-stage="5"] {
   --border-deep: #2a2b36;
   --titlebar-active: linear-gradient(90deg, #27334a 0%, #4d3c4e 65%, #7d3642 100%);
   --titlebar-inactive: linear-gradient(90deg, #6d6f7c 0%, #8a8c98 100%);
-  --crt-opacity: 0.26;
+  --crt-opacity: 0.07;
   --crt-vignette: rgba(10, 12, 22, 0.45);
   --wallpaper-filter: saturate(0.52) contrast(1.08) brightness(0.82);
 }
@@ -87,7 +87,7 @@ body[data-stage="6"] {
   --border-dark: #5e6578;
   --border-deep: #202430;
   --titlebar-active: linear-gradient(90deg, #1b273d 0%, #31425e 100%);
-  --crt-opacity: 0.16;
+  --crt-opacity: 0.05;
   --crt-vignette: rgba(6, 9, 18, 0.52);
   --wallpaper-filter: saturate(0.42) brightness(0.76);
 }

@@ -55,17 +55,18 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
     finish();
   });
 
-  const walkDuration = 2400;
+  const walkDuration = 2600;
   const loop = (now) => {
     if (finished) return;
     const elapsed = now - startTime;
     const t = Math.min(1, elapsed / walkDuration);
+    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
 
-    player.x = 520 + (245 - 520) * t;
-    player.y = 360 + (280 - 360) * t;
-    player.facing = t < 0.85 ? 'left' : 'up';
-    player.moving = t < 1;
-    player.stepPhase = elapsed * 0.008;
+    player.x = 520 + (245 - 520) * ease;
+    player.y = 360 + (280 - 360) * ease;
+    player.facing = t < 0.78 ? 'left' : 'up';
+    player.moving = t < 0.96;
+    player.stepPhase = elapsed * 0.009;
 
     scene.render({
       player,

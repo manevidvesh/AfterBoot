@@ -51,22 +51,17 @@ export class GlitchEngine {
   }
 
   setIntensityForStage(stage) {
-    if (stage >= 7) {
+    if (stage >= 7 || stage <= 3) {
       this.setIntensity(0);
       return;
     }
-    const map = { 1: 0.2, 2: 0.25, 3: 0.42, 4: 0.72, 5: 0.82, 6: 0.22 };
-    this.setIntensity(map[stage] ?? 0.2);
+    const map = { 4: 0.25, 5: 0.3, 6: 0.1 };
+    this.setIntensity(map[stage] ?? 0);
   }
 
   startAmbient() {
-    if (this.timerId) return;
-    this.timerId = window.setInterval(() => {
-      if (this.intensity <= 0 || this.reducedMotion) return;
-      if (Math.random() < this.intensity * 0.62) {
-        this.triggerMicroGlitch();
-      }
-    }, 3400);
+    // Keep desktop & 3D scene crisp and steady without distracting random screen shakes
+    this.clearAll();
   }
 
   stopAmbient() {
@@ -104,24 +99,16 @@ export class GlitchEngine {
     }
   }
 
-  triggerMicroGlitch({ rgb = true, bands = true, staticBurst = false, tear = false, duration = 220 } = {}) {
+  triggerMicroGlitch({ bands = false, staticBurst = false, duration = 180 } = {}) {
     if (this.intensity <= 0 || this.reducedMotion) return;
+    if (!bands && !staticBurst) return;
 
     this.layerEl.classList.add('active');
-    if (rgb && this.crtFrame) this.crtFrame.classList.add('glitch-rgb');
-    if (tear && this.crtFrame) this.crtFrame.classList.add('glitch-tear-frame');
-    if (Math.random() < 0.5 && this.crtFrame) this.crtFrame.classList.add('glitch-flicker-frame');
-
-    if (bands && this.bandA && this.bandB) {
-      this.bandA.style.top = `${10 + Math.random() * 72}%`;
+    if (bands && this.bandA) {
+      this.bandA.style.top = `${15 + Math.random() * 65}%`;
       this.bandA.classList.add('show');
-      if (this.intensity >= 0.35 || staticBurst) {
-        this.bandB.style.top = `${15 + Math.random() * 70}%`;
-        this.bandB.classList.add('show');
-      }
     }
-
-    if (staticBurst || Math.random() < this.intensity * 0.55) {
+    if (staticBurst) {
       this._drawStaticBurst();
       this.layerEl.classList.add('burst-static');
     }

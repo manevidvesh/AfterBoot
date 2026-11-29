@@ -35,16 +35,9 @@ export class EnvironmentEvents {
     const stage = this.state.stage;
     if (stage >= 7) return;
 
-    // Subtle command wording flicker from Stage 2 upward (stronger in Stage 4-5)
-    const cmdChance = stage <= 2 ? 0.16 : stage <= 3 ? 0.28 : stage <= 5 ? 0.55 : 0.12;
-    if (this.state.booted && Math.random() < cmdChance) {
-      const whisper = WEIRD_COMMAND_WHISPERS[Math.floor(Math.random() * WEIRD_COMMAND_WHISPERS.length)];
-      this.commandManager.flashWeirdText(whisper, 2000);
-    }
-
-    // Room-specific subtle anomalies when player is inside the 2.5D room
+    // Room-specific subtle environmental changes when inside the bedroom
     if (this.state.inRoom && this.roomHooks) {
-      if (Math.random() < 0.45) {
+      if (stage >= 4 && Math.random() < 0.35) {
         this.photoBlinkActive = true;
         this.roomHooks.onPhotoBlink(true);
         window.setTimeout(() => {

@@ -72,13 +72,6 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
     muteBtn.textContent = state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON';
   });
 
-  enterBtn.addEventListener('mouseenter', () => {
-    if (entered) return;
-    SoundEngine.playHoverGlitch();
-    glitchEngine.triggerMicroGlitch({ rgb: true, bands: true, duration: 140 });
-    glitchEngine.corruptTextBriefly(mainTitle, 160);
-  });
-
   enterBtn.addEventListener('click', () => {
     if (entered) return;
     entered = true;
@@ -86,7 +79,6 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
 
     SoundEngine.init();
     SoundEngine.playStartup();
-    glitchEngine.triggerMicroGlitch({ rgb: true, bands: true, staticBurst: true, duration: 240 });
 
     stageEl.classList.add('exiting');
     window.setTimeout(() => {
