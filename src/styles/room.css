@@ -127,11 +127,12 @@
   padding-top: 4px;
 }
 
-/* Room Top-Right Controls & Audio Mini Bar */
+/* Room Bottom-Right Controls & Audio Mini Bar */
 .room-controls-badge {
   position: fixed;
-  top: 40px;
-  right: 12px;
+  top: auto;
+  bottom: 14px;
+  right: 14px;
   z-index: 7500;
   background: rgba(16, 20, 29, 0.84);
   color: #d7dfef;
