@@ -323,10 +323,8 @@ export class PlayerController {
   _interactWith(obj) {
     SoundEngine.playClick();
 
-    // Mark room exploration progress for Command 01
     if (!this.state.roomExplored) {
       this.state.roomExplored = true;
-      this.commandManager.completeCommand('cmd_look_around');
     }
 
     if (obj.id === 'study_table') {
@@ -352,8 +350,6 @@ export class PlayerController {
       if (!this.state.roomComputerInspected) {
         this.state.roomTableReached = true;
         this.state.roomComputerInspected = true;
-        this.commandManager.completeCommand('cmd_walk_table');
-        this.commandManager.completeCommand('cmd_inspect_table');
         this.onSave();
 
         this._showDialogue({
@@ -448,14 +444,11 @@ export class PlayerController {
 
     const nearest = this.interaction.update(this.player);
 
-    // Command 02 triggers when Dhruv approaches the study table
     if (
       nearest?.id === 'study_table' &&
-      this.state.roomExplored &&
       !this.state.roomTableReached
     ) {
       this.state.roomTableReached = true;
-      this.commandManager.completeCommand('cmd_walk_table');
       this.onSave();
     }
 

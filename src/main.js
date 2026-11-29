@@ -160,7 +160,7 @@ function openChatWindow() {
   });
 }
 
-function openMusicWindow(initialTrackId = null, openAudioPuzzle = false) {
+function openMusicWindow(initialTrackId = null) {
   state.musicPlayedOnce = true;
   commandManager.syncWithStoryState();
   winMgr.openWindow({
@@ -171,7 +171,6 @@ function openMusicWindow(initialTrackId = null, openAudioPuzzle = false) {
     render: (body, winApi) =>
       renderMusicPlayer(body, winApi, {
         initialTrackId,
-        openAudioPuzzle,
         getState: () => state,
         onWeirdBackwardsRef: (fn) => {
           musicBackwardsHook = fn;
@@ -180,13 +179,6 @@ function openMusicWindow(initialTrackId = null, openAudioPuzzle = false) {
           storyEngine.onPuzzleSolved('song_id');
           commandManager.syncWithStoryState();
           desktop.render();
-          persist();
-        },
-        onSolvedAudioOrder: () => {
-          storyEngine.onPuzzleSolved('audio_order');
-          commandManager.syncWithStoryState();
-          desktop.render();
-          notifyFsChanged();
           persist();
         }
       })
@@ -375,8 +367,6 @@ function activateNode(node) {
     });
   } else if (node.kind === 'puzzle_photo') {
     openPhotoWindow('observatory_night', true);
-  } else if (node.kind === 'puzzle_audio') {
-    openMusicWindow(null, true);
   } else if (node.kind === 'puzzle_phrase') {
     openFinalPhraseWindow();
   } else if (node.kind === 'final_recording') {

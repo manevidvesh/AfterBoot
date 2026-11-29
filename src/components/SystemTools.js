@@ -14,11 +14,10 @@ export function renderMemoryTimeline(container, winApi, { getState }) {
 
   const checklist = [
     { label: 'Unlock TARA folder (Hint: NOTHING folder)', done: s.completedPuzzles.includes('tara_password') },
-    { label: 'Explore memories & open OUR_SONGS', done: s.stage >= 3 },
+    { label: 'Read letters & notes, explore memories, and open OUR_SONGS', done: s.stage >= 3 },
     { label: 'Identify corrupted song in OUR_SONGS (Hint: ticket stub)', done: s.completedPuzzles.includes('song_id') },
     { label: 'Reconstruct missing Observatory photo in FORGOTTEN', done: s.completedPuzzles.includes('photo_reconstruct') },
-    { label: 'Repair fragmented autumn voice note in FORGOTTEN', done: s.completedPuzzles.includes('audio_order') },
-    { label: 'Answer encrypted journal phrase in FORGOTTEN', done: s.completedPuzzles.includes('final_phrase') },
+    { label: 'Unlock final memory key in FORGOTTEN (unlock_last_memory.key)', done: s.completedPuzzles.includes('final_phrase') },
     { label: 'Open THE_LAST_MEMORY & listen to TARA_LAST_RECORDING.wav', done: s.stage >= 7 }
   ];
 

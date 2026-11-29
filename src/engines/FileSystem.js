@@ -216,7 +216,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       kind: 'folder',
       parent: 'desktop',
       icon: 'folder_warn',
-      children: ['puz_photo_tile', 'puz_audio_frag', 'puz_final_phrase', 'doc_hidden_prompt']
+      children: ['puz_photo_tile', 'puz_final_phrase']
     },
     puz_photo_tile: {
       id: 'puz_photo_tile',
@@ -225,24 +225,11 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       photoId: 'observatory_night',
       icon: 'photo'
     },
-    puz_audio_frag: {
-      id: 'puz_audio_frag',
-      name: state.completedPuzzles.includes('audio_order') ? 'repaired_autumn_tape.wav' : 'broken_tape.puzzle',
-      kind: 'puzzle_audio',
-      icon: 'audio_weird'
-    },
     puz_final_phrase: {
       id: 'puz_final_phrase',
       name: 'unlock_last_memory.key',
       kind: 'puzzle_phrase',
       icon: 'key'
-    },
-    doc_hidden_prompt: {
-      id: 'doc_hidden_prompt',
-      name: 'locked_journal.enc',
-      kind: 'doc',
-      docId: 'hidden_archive_prompt',
-      icon: 'note'
     },
 
     // Stage 6 Reveal Folder: THE_LAST_MEMORY

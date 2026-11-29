@@ -2,17 +2,15 @@
 // OUR_SONGS Retro Tape & Music Player (+ Song ID & Broken Audio Fragment Puzzles)
 // ============================================================================
 
-import { TRACKS, AUDIO_FRAGMENTS_PUZZLE } from '../data/memoryDatabase.js';
+import { TRACKS } from '../data/memoryDatabase.js';
 import { PUZZLES } from '../data/puzzleData.js';
 import { PuzzleEngine } from '../engines/PuzzleEngine.js';
 import { SoundEngine } from '../engines/SoundEngine.js';
 
 export function renderMusicPlayer(container, winApi, {
   initialTrackId,
-  openAudioPuzzle = false,
   getState,
   onSolvedSongId,
-  onSolvedAudioOrder,
   onWeirdBackwardsRef
 }) {
   const state = getState();
@@ -24,8 +22,6 @@ export function renderMusicPlayer(container, winApi, {
   let playing = false;
   let elapsed = 0;
   let backwardsGlitch = false;
-  let tab = openAudioPuzzle ? 'fragments' : 'player';
-  let fragmentOrder = ['frag_3', 'frag_1', 'frag_4', 'frag_2'];
 
   if (onWeirdBackwardsRef) {
     onWeirdBackwardsRef(() => {
@@ -52,7 +48,6 @@ export function renderMusicPlayer(container, winApi, {
   const renderUI = () => {
     const curState = getState();
     const songIdSolved = curState.completedPuzzles.includes('song_id');
-    const audioOrderSolved = curState.completedPuzzles.includes('audio_order');
 
     winApi.setTitle('🎵 OUR_SONGS — Tape Deck');
     winApi.setStatus(
@@ -67,90 +62,11 @@ export function renderMusicPlayer(container, winApi, {
 
     container.innerHTML = `
       <div class="player-layout">
-        <div style="display:flex; gap:6px;">
-          <button class="retro-btn ${tab === 'player' ? 'primary' : ''}" id="tab-player">Tape Deck</button>
-          ${curState.stage >= 4 ? `<button class="retro-btn ${tab === 'fragments' ? 'primary' : ''}" id="tab-frag">Repair Tape (${audioOrderSolved ? 'Repaired' : 'Puzzle'})</button>` : ''}
-        </div>
         <div id="music-tab-body" style="display:flex; flex-direction:column; gap:8px; flex:1; min-height:0;"></div>
       </div>
     `;
 
-    container.querySelector('#tab-player').addEventListener('click', () => {
-      SoundEngine.playClick();
-      tab = 'player';
-      renderUI();
-    });
-
-    const fragBtn = container.querySelector('#tab-frag');
-    if (fragBtn) {
-      fragBtn.addEventListener('click', () => {
-        SoundEngine.playClick();
-        stopPlayback();
-        tab = 'fragments';
-        renderUI();
-      });
-    }
-
     const body = container.querySelector('#music-tab-body');
-
-    if (tab === 'fragments') {
-      body.innerHTML = `
-        <div class="puzzle-card">
-          <div><strong>Broken Autumn Tape — Reorder Fragments</strong></div>
-          <div style="font-size:12px; color:var(--ink-muted);">${PUZZLES.audio_order.hint}</div>
-          <div class="fragment-list" id="frag-list"></div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button class="retro-btn primary" id="frag-verify-btn" ${audioOrderSolved ? 'disabled' : ''}>
-              ${audioOrderSolved ? '✓ Tape Repaired' : 'Verify Sequence'}
-            </button>
-            <span id="frag-msg" style="font-size:12px; color:var(--accent);"></span>
-          </div>
-        </div>
-      `;
-
-      const list = body.querySelector('#frag-list');
-      fragmentOrder.forEach((fid, idx) => {
-        const frag = AUDIO_FRAGMENTS_PUZZLE.find((f) => f.id === fid);
-        const row = document.createElement('div');
-        row.className = 'fragment-row';
-        row.innerHTML = `
-          <button class="retro-btn" data-play="${fid}" title="Listen">▶</button>
-          <div style="flex:1;">
-            <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">${frag.label}</div>
-            <div>${frag.line}</div>
-          </div>
-          <button class="retro-btn" data-up="${idx}" ${idx === 0 || audioOrderSolved ? 'disabled' : ''}>↑</button>
-          <button class="retro-btn" data-dn="${idx}" ${idx === fragmentOrder.length - 1 || audioOrderSolved ? 'disabled' : ''}>↓</button>
-        `;
-        row.querySelector(`[data-play="${fid}"]`).addEventListener('click', () => {
-          SoundEngine.playFragmentTone(frag.toneHz);
-        });
-        row.querySelector(`[data-up="${idx}"]`).addEventListener('click', () => {
-          SoundEngine.playClick();
-          [fragmentOrder[idx - 1], fragmentOrder[idx]] = [fragmentOrder[idx], fragmentOrder[idx - 1]];
-          renderUI();
-        });
-        row.querySelector(`[data-dn="${idx}"]`).addEventListener('click', () => {
-          SoundEngine.playClick();
-          [fragmentOrder[idx + 1], fragmentOrder[idx]] = [fragmentOrder[idx], fragmentOrder[idx + 1]];
-          renderUI();
-        });
-        list.appendChild(row);
-      });
-
-      body.querySelector('#frag-verify-btn').addEventListener('click', () => {
-        const msg = body.querySelector('#frag-msg');
-        if (PuzzleEngine.isAudioOrderSolved(fragmentOrder)) {
-          SoundEngine.playPuzzleSolved();
-          onSolvedAudioOrder();
-          renderUI();
-        } else {
-          SoundEngine.playError();
-          msg.textContent = 'Not quite — listen to the flow from "red light blinking" to "Look up".';
-        }
-      });
-      return;
-    }
 
     // Main Tape Deck View
     body.innerHTML = `

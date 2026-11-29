@@ -61,7 +61,7 @@ export class Desktop {
       2: 'Her notes and photos are still right where she left them. Try Keepsake Chat too.',
       3: 'There is an untitled track inside OUR_SONGS. Sounds familiar.',
       4: 'A folder called FORGOTTEN wasn\'t there five minutes ago.',
-      5: 'Three broken pieces inside FORGOTTEN. Repair them to open the last folder.',
+      5: 'Two broken locks inside FORGOTTEN. Repair them to open the last folder.',
       6: 'THE_LAST_MEMORY is open. Take your time.',
       7: 'Everything is quiet now.'
     };

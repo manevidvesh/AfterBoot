@@ -21,7 +21,7 @@ Then visit `http://127.0.0.1:4173` in Chrome, Edge, or Firefox.
    - **Desktop**: `WASD` or Arrow Keys to walk, or click anywhere on the floor to move. Press `E` / `Space` (or click the prompt) to interact with objects (bed, study table, computer, chair, window, bookshelf, framed photographs, cupboard, yellow umbrella, chipped chai mug, memory box).
    - **Mobile / Touch**: Use the on-screen D-pad + `E` button, or tap directly on the floor/objects.
 2. **Directed Command System**:
-   - Follow the persistent `COMMAND 01` → `COMMAND 16` prompt bar as it guides you from exploring Dhruv's room, discovering and booting the old 2003 computer, unlocking nostalgic memories, and experiencing increasingly unsettling directives.
+   - Follow the persistent `OBJECTIVE 01` → `OBJECTIVE 12` prompt bar as it guides you from turning on Dhruv's old computer, unlocking nostalgic memories, reading letters & notes, and uncovering what happened inside `FORGOTTEN` and `THE_LAST_MEMORY`.
 3. **KeepsakeOS Desktop & Room Link**:
    - Use `✦ Keepsake → Step Back Into Room` anytime from the Desktop to revisit Dhruv's bedroom and notice how the environment subtly changes across story stages.
 

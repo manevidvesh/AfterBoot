@@ -23,6 +23,7 @@ class SoundEngineClass {
     this.ambientOsc = null;
     this.ambientGain = null;
     this.htmlAudio = null;
+    this.currentTrackId = null;
   }
 
   init() {
@@ -180,8 +181,19 @@ class SoundEngineClass {
   }
 
   startTrackLoop(trackId, getBackwardsFlag) {
+    // Keep ending audio seamless across the final cutscene -> recording -> sky transition
+    if (trackId === 'ending_star' && this.currentTrackId === 'ending_star' && this.htmlAudio) {
+      this.htmlAudio.loop = true;
+      this.htmlAudio.volume = this.muted ? 0 : this.volume;
+      if (this.htmlAudio.paused) {
+        this.htmlAudio.play().catch(() => {});
+      }
+      return;
+    }
+
     this.stopTrackLoop();
     this.init();
+    this.currentTrackId = trackId;
 
     const assetPath = AUDIO_ASSET_PATHS[trackId];
     if (assetPath) {
@@ -225,6 +237,7 @@ class SoundEngineClass {
   }
 
   stopTrackLoop() {
+    this.currentTrackId = null;
     if (this.musicTimer) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;

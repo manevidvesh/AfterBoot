@@ -22,10 +22,5 @@ export const PuzzleEngine = {
 
   isTileOrderSolved(tiles) {
     return Array.isArray(tiles) && tiles.length === 9 && tiles.every((v, idx) => v === idx);
-  },
-
-  isAudioOrderSolved(orderIds) {
-    const expected = ['frag_1', 'frag_2', 'frag_3', 'frag_4'];
-    return Array.isArray(orderIds) && expected.every((id, idx) => orderIds[idx] === id);
   }
 };

@@ -5,34 +5,10 @@
 export const COMMAND_SEQUENCE = [
   // 2.5D Room Opening Sequence
   {
-    id: 'cmd_look_around',
-    number: 'COMMAND 01',
-    text: 'Look around.',
-    hint: 'Use WASD / Arrow Keys (or click/tap) to walk around your room and inspect something nearby [E].',
-    phase: 'room',
-    weird: false
-  },
-  {
-    id: 'cmd_walk_table',
-    number: 'COMMAND 02',
-    text: 'Walk towards the study table.',
-    hint: 'Head toward the desk in the back center of the room.',
-    phase: 'room',
-    weird: false
-  },
-  {
-    id: 'cmd_inspect_table',
-    number: 'COMMAND 03',
-    text: 'Something is on the table. Take a closer look.',
-    hint: 'Press [E] or click the interaction prompt while standing by the study table.',
-    phase: 'room',
-    weird: false
-  },
-  {
     id: 'cmd_turn_on_computer',
-    number: 'COMMAND 04',
+    number: 'COMMAND 01',
     text: "That thing hasn't been turned on in years. Try turning it on.",
-    hint: 'Interact with the dusty computer on the study table to press its power button.',
+    hint: 'Walk to the dusty computer on the study table (WASD / Arrow Keys / click) and press [E] to turn it on.',
     phase: 'room',
     weird: false
   },
@@ -40,23 +16,23 @@ export const COMMAND_SEQUENCE = [
   // Love Story & Nostalgic Desktop Exploration (Stages 1-3)
   {
     id: 'cmd_open_tara',
-    number: 'COMMAND 05',
+    number: 'COMMAND 02',
     text: 'Open the folder named TARA.',
     hint: 'Double-click the TARA folder on the desktop. If it asks for a PIN, check the NOTHING folder.',
     phase: 'desktop',
     weird: false
   },
   {
-    id: 'cmd_view_photos',
-    number: 'COMMAND 06',
-    text: 'Look through the photographs.',
-    hint: 'Open TARA → photos (or Photo Album) and look at a couple of old snapshots.',
+    id: 'cmd_read_notes',
+    number: 'COMMAND 03',
+    text: 'Look through the letters and notes.',
+    hint: 'Open TARA → letters_and_notes and read a couple of old notes.',
     phase: 'desktop',
     weird: false
   },
   {
     id: 'cmd_open_chat',
-    number: 'COMMAND 07',
+    number: 'COMMAND 04',
     text: "Maybe there's something in the old chats.",
     hint: 'Open Keepsake Chat and type anything to search saved conversations with Tara.',
     phase: 'desktop',
@@ -64,7 +40,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_check_music',
-    number: 'COMMAND 08',
+    number: 'COMMAND 05',
     text: 'Check the music folder.',
     hint: 'Open OUR_SONGS on the desktop (or inside TARA) and play a track.',
     phase: 'desktop',
@@ -72,7 +48,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_identify_song',
-    number: 'COMMAND 09',
+    number: 'COMMAND 06',
     text: 'Listen to the untitled recording.',
     hint: 'Play track 04 in Tape Player and identify its real title (clue: ticket_stub_back.txt).',
     phase: 'desktop',
@@ -82,31 +58,31 @@ export const COMMAND_SEQUENCE = [
   // Evolving Unusual & Psychological Horror Commands (Stages 4-6)
   {
     id: 'cmd_open_forgotten',
-    number: 'COMMAND 10',
-    text: 'Open the folder you just ignored. That file wasn\'t there before.',
+    number: 'COMMAND 07',
+    text: "Open the folder you just ignored. That file wasn't there before.",
     hint: 'A new folder named FORGOTTEN appeared on the desktop.',
     phase: 'desktop',
     weird: true
   },
   {
     id: 'cmd_look_photo_again',
-    number: 'COMMAND 11',
-    text: 'Look at the photograph again. Dhruv, don\'t look away.',
+    number: 'COMMAND 08',
+    text: "Look at the photograph again. Dhruv, don't look away.",
     hint: 'Open corrupted_photo.puzzle inside FORGOTTEN (or check Photo Album) and piece the Observatory sky back together.',
     phase: 'desktop',
     weird: true
   },
   {
-    id: 'cmd_repair_fragments',
-    number: 'COMMAND 12',
-    text: "Don't close that window. Put everything back in order.",
-    hint: 'Finish repairing broken_tape.puzzle and unlock_last_memory.key inside FORGOTTEN.',
+    id: 'cmd_unlock_final_key',
+    number: 'COMMAND 09',
+    text: "Don't close that window. Unlock the final memory key.",
+    hint: "Open unlock_last_memory.key inside FORGOTTEN (check rules_for_dhruv.txt or Keepsake Chat for Tara's nickname for you).",
     phase: 'desktop',
     weird: true
   },
   {
     id: 'cmd_open_last_memory',
-    number: 'COMMAND 13',
+    number: 'COMMAND 10',
     text: 'Open THE_LAST_MEMORY.',
     hint: 'Open THE_LAST_MEMORY on the desktop.',
     phase: 'desktop',
@@ -114,7 +90,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_read_reveal',
-    number: 'COMMAND 14',
+    number: 'COMMAND 11',
     text: 'Read what you left behind.',
     hint: 'Open calendar_entries.txt or after_october_log.txt inside THE_LAST_MEMORY.',
     phase: 'desktop',
@@ -122,7 +98,7 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_listen_final',
-    number: 'COMMAND 15',
+    number: 'COMMAND 12',
     text: 'Listen to TARA_LAST_RECORDING.wav.',
     hint: 'Open TARA_LAST_RECORDING.wav inside THE_LAST_MEMORY.',
     phase: 'desktop',
@@ -187,15 +163,13 @@ export class CommandManager {
   syncWithStoryState() {
     // Keep command tracker faithful if player completes objectives out of order
     const completed = new Set(this.state.completedCommands);
-    if (this.state.roomExplored) completed.add('cmd_look_around');
-    if (this.state.roomTableReached) completed.add('cmd_walk_table');
-    if (this.state.roomComputerInspected) completed.add('cmd_inspect_table');
     if (this.state.booted) {
       completed.add('cmd_turn_on_computer');
     }
     if (this.state.completedPuzzles.includes('tara_password')) completed.add('cmd_open_tara');
-    if (this.state.viewedMemories.filter((m) => m.startsWith('photo_')).length >= 2) {
-      completed.add('cmd_view_photos');
+    const taraNoteIds = ['doc_chai_recipe', 'doc_rules_for_dhruv', 'doc_concert_ticket_stub', 'doc_grocery_weird'];
+    if (taraNoteIds.filter((id) => this.state.viewedMemories.includes(id)).length >= 2) {
+      completed.add('cmd_read_notes');
     }
     if (this.state.chatHistory.some((c) => c.kind === 'query')) completed.add('cmd_open_chat');
     if (this.state.stage >= 3 || this.state.musicPlayedOnce) completed.add('cmd_check_music');
@@ -203,11 +177,10 @@ export class CommandManager {
     if (this.state.stage >= 5 || this.state.forgottenOpened) completed.add('cmd_open_forgotten');
     if (this.state.completedPuzzles.includes('photo_reconstruct')) completed.add('cmd_look_photo_again');
     if (
-      this.state.completedPuzzles.includes('audio_order') &&
       this.state.completedPuzzles.includes('final_phrase') &&
       this.state.completedPuzzles.includes('photo_reconstruct')
     ) {
-      completed.add('cmd_repair_fragments');
+      completed.add('cmd_unlock_final_key');
     }
     if (this.state.lastMemoryOpened) completed.add('cmd_open_last_memory');
     if (

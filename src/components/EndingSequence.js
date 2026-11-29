@@ -95,8 +95,7 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
 
 export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, onNewGame, onMainMenu }) {
   SoundEngine.stopAmbient();
-  SoundEngine.stopTrackLoop();
-  SoundEngine.startTrackLoop('tara_last_recording', () => false);
+  SoundEngine.startTrackLoop('ending_star', () => false);
 
   root.innerHTML = `
     <div class="sequence-screen last-recording-screen">
@@ -141,7 +140,6 @@ export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, 
       if (idx === FINAL_RECORDING_LINES.length - 1) {
         clearInterval(secTimer);
         statusEl.textContent = 'ENDED';
-        SoundEngine.stopTrackLoop();
         shutdownBtn.style.display = 'inline-flex';
       }
     }, entry.delay);
@@ -158,7 +156,6 @@ export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, 
   shutdownBtn.addEventListener('click', () => {
     timers.forEach((id) => clearTimeout(id));
     clearInterval(secTimer);
-    SoundEngine.stopTrackLoop();
     SoundEngine.playShutdown();
     mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onMainMenu });
     onShutdownToEnding();
@@ -297,7 +294,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
   window.setTimeout(() => {
     const l2 = document.createElement('div');
     l2.className = 'ending-msg-line secondary';
-    l2.textContent = 'No worries.';
+    l2.textContent = "Now that I'm gone, I will be the brightest star, watching over you.";
     msgEl.appendChild(l2);
   }, 4200);
 

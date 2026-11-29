@@ -123,20 +123,6 @@ Wait no, you hate cheesy names. Too bad, I already wrote it in ink."`
 Why is the fridge empty, Dhruv?`
   },
 
-  hidden_archive_prompt: {
-    id: 'hidden_archive_prompt',
-    title: 'locked_journal.enc',
-    date: 'OCT 18, 2004',
-    author: 'Archive Guardian',
-    content: `[ENCRYPTED MEMORY FRAGMENT — OCT 18]
-
-The last autumn logs were split apart when the drive went quiet.
-To prove you remember the person behind the screen, enter the nickname
-Tara used whenever you spaced out looking at the night sky.
-
-(Check rules_for_dhruv.txt, the voice fragments, or search your chats for stars.)`
-  },
-
   calendar_entries: {
     id: 'calendar_entries',
     title: 'calendar_entries.txt',
@@ -256,37 +242,6 @@ export const TRACKS = [
       { at: 11, text: 'Dhruv: "How do you even remember star names?"' },
       { at: 16, text: 'Tara: "So you have somewhere to look when you get stuck."' }
     ]
-  }
-];
-
-export const AUDIO_FRAGMENTS_PUZZLE = [
-  {
-    id: 'frag_3',
-    label: 'Fragment_X3.wav',
-    correctOrder: 3,
-    line: '"Promise me you won\'t stay up till 4 AM staring at nothing when things feel heavy."',
-    toneHz: 392
-  },
-  {
-    id: 'frag_1',
-    label: 'Fragment_X1.wav',
-    correctOrder: 1,
-    line: '"Hey... is the red light blinking? Okay, hi. Don\'t laugh at how scratchy my voice is today."',
-    toneHz: 330
-  },
-  {
-    id: 'frag_4',
-    label: 'Fragment_X4.wav',
-    correctOrder: 4,
-    line: '"Look up when it gets too quiet, okay, Astronomer? That\'s our deal."',
-    toneHz: 440
-  },
-  {
-    id: 'frag_2',
-    label: 'Fragment_X2.wav',
-    correctOrder: 2,
-    line: '"Wait—let me sit by the window first. You always hated noisy recordings."',
-    toneHz: 349
   }
 ];
 

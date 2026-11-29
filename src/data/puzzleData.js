@@ -30,15 +30,9 @@ export const PUZZLES = {
     gridSize: 3
   },
 
-  audio_order: {
-    id: 'audio_order',
-    title: 'Repair Fragmented Voice Note',
-    hint: 'Listen to the 4 voice fragments and arrange them in natural conversational order from start ("red light blinking") to farewell ("Look up... Astronomer").'
-  },
-
   final_phrase: {
     id: 'final_phrase',
-    title: 'Unlock Encrypted Autumn Journal',
+    title: 'Unlock Encrypted Autumn Key',
     hint: 'What nickname did Tara give Dhruv for staring up at the sky? (Check rules_for_dhruv.txt or chat about stars.)',
     acceptedAnswers: ['astronomer', 'the astronomer']
   }
