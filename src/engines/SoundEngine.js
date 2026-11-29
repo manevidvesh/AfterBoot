@@ -9,7 +9,8 @@ export const AUDIO_ASSET_PATHS = {
   voice_note_tea: null,
   corrupted_track: null,
   observatory_bside: null,
-  tara_last_recording: null
+  tara_last_recording: null,
+  ending_star: '/assets/audio/ending_star.m4a'
 };
 
 class SoundEngineClass {
@@ -186,6 +187,7 @@ class SoundEngineClass {
     if (assetPath) {
       try {
         this.htmlAudio = new Audio(assetPath);
+        this.htmlAudio.loop = trackId === 'ending_star';
         this.htmlAudio.volume = this.muted ? 0 : this.volume;
         this.htmlAudio.play().catch(() => {});
         return;

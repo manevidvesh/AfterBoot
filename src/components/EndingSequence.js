@@ -7,6 +7,9 @@ import { SoundEngine } from '../engines/SoundEngine.js';
 import { RoomScene } from './RoomScene.js';
 
 export async function mountWalkToWindowCutscene(root, { onComplete }) {
+  SoundEngine.stopAmbient();
+  SoundEngine.startTrackLoop('ending_star', () => false);
+
   root.innerHTML = `
     <div class="room-shell" id="cutscene-walk-shell">
       <canvas class="room-canvas" id="cutscene-walk-canvas"></canvas>
@@ -176,6 +179,7 @@ export function mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onM
 
 export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu }) {
   SoundEngine.updateAmbient(8);
+  SoundEngine.startTrackLoop('ending_star', () => false);
 
   root.innerHTML = `
     <div class="ending-sky-screen">
@@ -308,6 +312,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
   root.querySelector('#end-desktop-btn').addEventListener('click', () => {
     cancelAnimationFrame(animId);
     window.removeEventListener('resize', resize);
+    SoundEngine.stopTrackLoop();
     onBackToDesktop();
   });
 
@@ -316,6 +321,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
     menuBtn.addEventListener('click', () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      SoundEngine.stopTrackLoop();
       onMainMenu();
     });
   }
@@ -325,6 +331,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
     newBtn.addEventListener('click', () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      SoundEngine.stopTrackLoop();
       onNewGame();
     });
   }
