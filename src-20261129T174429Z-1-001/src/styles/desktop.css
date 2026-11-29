@@ -1,0 +1,413 @@
+/* ==========================================================================
+   Desktop, Wallpaper, Icons, Taskbar, Start Menu, Notifications
+   ========================================================================== */
+
+.desktop-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--bg-desktop-top) 0%,
+    var(--bg-desktop-mid) 56%,
+    var(--bg-desktop-bot) 100%
+  );
+  transition: background 1.2s ease;
+}
+
+.desktop-wallpaper {
+  position: absolute;
+  inset: 0 0 38px 0;
+  pointer-events: none;
+  filter: var(--wallpaper-filter);
+  transition: filter 1.2s ease, opacity 0.2s ease;
+  overflow: hidden;
+}
+
+.wallpaper-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.wallpaper-blink-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, #2a344c 0%, #0d1220 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wallpaper-blink-flash.active {
+  opacity: 0.94;
+}
+
+.desktop-workspace {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+}
+
+.desktop-icons-layer {
+  position: absolute;
+  inset: 14px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px 14px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.desktop-icon {
+  pointer-events: auto;
+  width: 84px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: transform 0.6s ease, opacity 0.4s ease;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-ui);
+}
+
+.desktop-icon:hover {
+  background: rgba(255, 250, 240, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.desktop-icon.selected {
+  background: rgba(82, 116, 156, 0.42);
+  border: 1px dotted #fffaf0;
+}
+
+.desktop-icon.phantom {
+  animation: phantomPulse 2.4s ease-in-out infinite;
+}
+
+.desktop-icon.shuffled {
+  transform: translate(18px, 6px) rotate(-1.5deg);
+}
+
+@keyframes phantomPulse {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.45; }
+}
+
+.desktop-icon-art {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.28));
+}
+
+.desktop-icon-label {
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  color: #fffcf5;
+  text-shadow: 1px 1px 2px rgba(15, 12, 10, 0.9), 0 0 4px rgba(15, 12, 10, 0.7);
+  word-break: break-word;
+  padding: 1px 3px;
+}
+
+.desktop-icon.selected .desktop-icon-label {
+  background: var(--accent-blue);
+}
+
+/* Sticky Note Widget on Desktop */
+.desktop-sticky {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  width: 215px;
+  background: #f9ebaa;
+  color: #3a3022;
+  border: 1px solid #cdb665;
+  box-shadow: 3px 4px 0 rgba(20, 15, 10, 0.22);
+  padding: 10px 12px;
+  font-family: var(--font-hand);
+  font-size: 12.5px;
+  line-height: 1.45;
+  z-index: 6;
+  transition: opacity 0.6s ease;
+}
+
+body[data-stage="4"] .desktop-sticky,
+body[data-stage="5"] .desktop-sticky,
+body[data-stage="6"] .desktop-sticky {
+  background: #dfd7b6;
+  border-color: #9e967a;
+}
+
+.desktop-sticky-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #7c6b3d;
+  border-bottom: 1px dashed #c8b26a;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+/* Ghost Cursor Weirdness */
+.ghost-cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 8500;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.ghost-cursor.visible {
+  opacity: 0.85;
+}
+
+/* Taskbar */
+.taskbar {
+  position: relative;
+  height: 38px;
+  background: var(--surface);
+  border-top: 2px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  gap: 6px;
+  z-index: 5000;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.start-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-weight: bold;
+  font-size: 12px;
+  background: var(--accent-soft);
+}
+
+.taskbar-divider {
+  width: 2px;
+  height: 24px;
+  border-left: 1px solid var(--border-dark);
+  border-right: 1px solid var(--border-light);
+}
+
+.taskbar-tasks {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2px;
+}
+
+.taskbar-task-btn {
+  height: 28px;
+  min-width: 110px;
+  max-width: 185px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskbar-task-btn.active {
+  background: var(--surface-alt);
+  border-top: 2px solid var(--border-deep);
+  border-left: 2px solid var(--border-deep);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+  font-weight: bold;
+}
+
+.taskbar-tray {
+  height: 28px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.tray-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 2px 5px;
+  font-size: 12px;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tray-btn:hover {
+  border-color: var(--border-dark);
+  background: var(--surface);
+}
+
+.tray-clock {
+  min-width: 126px;
+  text-align: right;
+  cursor: default;
+}
+
+.tray-clock.glitched {
+  color: #b42b3c;
+  font-weight: bold;
+}
+
+/* Start Menu */
+.start-menu {
+  position: fixed;
+  bottom: 40px;
+  left: 6px;
+  width: 265px;
+  z-index: 6000;
+  display: flex;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.start-menu-sidebar {
+  width: 28px;
+  background: var(--titlebar-active);
+  color: var(--titlebar-ink);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.start-menu-items {
+  flex: 1;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.start-menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.start-menu-item:hover {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.start-menu-sep {
+  height: 1px;
+  background: var(--border-dark);
+  margin: 4px 6px;
+}
+
+/* Toast Notifications */
+.notifications-stack {
+  position: fixed;
+  right: 14px;
+  bottom: 48px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 7000;
+  pointer-events: none;
+}
+
+.os-toast {
+  pointer-events: auto;
+  padding: 9px 11px;
+  box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.25);
+  animation: toastSlideIn 0.22s ease-out;
+}
+
+.os-toast.weird {
+  border-color: #9c3d49;
+  background: #f2dfe2;
+  color: #291417;
+}
+
+.os-toast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: var(--accent-blue);
+}
+
+.os-toast.weird .os-toast-head {
+  color: #8f2434;
+}
+
+.os-toast-body {
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.os-toast-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: inherit;
+  padding: 0 3px;
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 720px) {
+  .desktop-sticky {
+    display: none;
+  }
+  .tray-clock {
+    min-width: auto;
+  }
+  .notifications-stack {
+    width: calc(100vw - 24px);
+    right: 12px;
+  }
+}

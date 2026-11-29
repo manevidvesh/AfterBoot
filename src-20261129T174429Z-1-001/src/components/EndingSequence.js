@@ -1,0 +1,245 @@
+// ============================================================================
+// Stage 7 (The Last Recording) & Stage 8 (Shutdown -> Night Sky & Bright Star)
+// ============================================================================
+
+import { FINAL_RECORDING_LINES } from '../data/memoryDatabase.js';
+import { SoundEngine } from '../engines/SoundEngine.js';
+
+export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, onNewGame, onMainMenu }) {
+  SoundEngine.stopAmbient();
+  SoundEngine.stopTrackLoop();
+  SoundEngine.startTrackLoop('tara_last_recording', () => false);
+
+  root.innerHTML = `
+    <div class="sequence-screen last-recording-screen">
+      <div class="last-recording-box">
+        <div class="last-rec-header">
+          <span>TARA_LAST_RECORDING.wav</span>
+          <span id="rec-status">PLAYING • 0:00</span>
+        </div>
+        <div class="last-rec-transcript" id="rec-transcript"></div>
+        <div class="last-rec-actions">
+          <button class="retro-btn" id="rec-back-btn">← Return to Desktop</button>
+          <button class="retro-btn primary" id="rec-shutdown-btn" style="display:none;">Shut Down Computer</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const transcriptEl = root.querySelector('#rec-transcript');
+  const statusEl = root.querySelector('#rec-status');
+  const shutdownBtn = root.querySelector('#rec-shutdown-btn');
+  const backBtn = root.querySelector('#rec-back-btn');
+
+  const timers = [];
+  let sec = 0;
+  const secTimer = window.setInterval(() => {
+    sec += 1;
+    statusEl.textContent = `PLAYING • 0:${String(sec).padStart(2, '0')}`;
+  }, 1000);
+  timers.push(secTimer);
+
+  FINAL_RECORDING_LINES.forEach((entry, idx) => {
+    const t = window.setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'last-rec-line';
+      p.textContent = entry.text;
+      transcriptEl.appendChild(p);
+      // Keep the latest 4 lines nicely centered so it feels intimate
+      while (transcriptEl.children.length > 4) {
+        transcriptEl.removeChild(transcriptEl.firstChild);
+      }
+
+      if (idx === FINAL_RECORDING_LINES.length - 1) {
+        clearInterval(secTimer);
+        statusEl.textContent = 'ENDED';
+        SoundEngine.stopTrackLoop();
+        shutdownBtn.style.display = 'inline-flex';
+      }
+    }, entry.delay);
+    timers.push(t);
+  });
+
+  backBtn.addEventListener('click', () => {
+    timers.forEach((id) => clearTimeout(id));
+    clearInterval(secTimer);
+    SoundEngine.stopTrackLoop();
+    onBackToDesktop();
+  });
+
+  shutdownBtn.addEventListener('click', () => {
+    timers.forEach((id) => clearTimeout(id));
+    clearInterval(secTimer);
+    SoundEngine.stopTrackLoop();
+    SoundEngine.playShutdown();
+    mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onMainMenu });
+    onShutdownToEnding();
+  });
+}
+
+export function mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onMainMenu }) {
+  root.innerHTML = `
+    <div class="sequence-screen crt-shutdown-screen">
+      <div class="crt-collapse-line"></div>
+    </div>
+  `;
+
+  window.setTimeout(() => {
+    mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu });
+  }, 1600);
+}
+
+export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu }) {
+  SoundEngine.updateAmbient(8);
+
+  root.innerHTML = `
+    <div class="ending-sky-screen">
+      <canvas class="sky-canvas" id="sky-canvas"></canvas>
+      <div class="ending-messages" id="ending-messages"></div>
+      <div class="ending-footer" id="ending-footer" style="display:none;">
+        <button class="ending-btn" id="end-sit-btn">Just Watch the Sky</button>
+        <button class="ending-btn" id="end-desktop-btn">Revisit Memories</button>
+        ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">Main Menu</button>' : ''}
+        ${onNewGame ? '<button class="ending-btn" id="end-new-btn">Start New Journey</button>' : ''}
+      </div>
+    </div>
+  `;
+
+  const canvas = root.querySelector('#sky-canvas');
+  const msgEl = root.querySelector('#ending-messages');
+  const footerEl = root.querySelector('#ending-footer');
+
+  // Starry night procedural canvas
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const stars = Array.from({ length: 170 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.78,
+    r: 0.7 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.015 + Math.random() * 0.025
+  }));
+
+  let animId = null;
+  let t = 0;
+
+  const drawSky = () => {
+    if (!document.body.contains(canvas)) return;
+    t += 1;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, '#060c1a');
+    skyGrad.addColorStop(0.58, '#0f1c38');
+    skyGrad.addColorStop(1, '#1a2b4d');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Background stars
+    for (const s of stars) {
+      const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.fillStyle = `rgba(220, 232, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tara's Bright Steady Star
+    const sx = w * 0.5;
+    const sy = h * 0.28;
+    const pulse = 1 + 0.08 * Math.sin(t * 0.035);
+    const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 68 * pulse);
+    glow.addColorStop(0, 'rgba(255, 248, 224, 1)');
+    glow.addColorStop(0.22, 'rgba(246, 212, 146, 0.55)');
+    glow.addColorStop(1, 'rgba(246, 212, 146, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 68 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft cross flare
+    ctx.strokeStyle = 'rgba(255, 245, 215, 0.72)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx - 18 * pulse, sy);
+    ctx.lineTo(sx + 18 * pulse, sy);
+    ctx.moveTo(sx, sy - 18 * pulse);
+    ctx.lineTo(sx, sy + 18 * pulse);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fffaf0';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Quiet horizon / rooftop silhouette
+    ctx.fillStyle = '#070b14';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.86);
+    ctx.lineTo(w * 0.18, h * 0.81);
+    ctx.lineTo(w * 0.36, h * 0.85);
+    ctx.lineTo(w * 0.62, h * 0.79);
+    ctx.lineTo(w * 0.84, h * 0.84);
+    ctx.lineTo(w, h * 0.8);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    animId = requestAnimationFrame(drawSky);
+  };
+  drawSky();
+
+  window.setTimeout(() => {
+    const l1 = document.createElement('div');
+    l1.className = 'ending-msg-line';
+    l1.textContent = 'Hey, Dhruv. Look up. :)';
+    msgEl.appendChild(l1);
+  }, 1500);
+
+  window.setTimeout(() => {
+    const l2 = document.createElement('div');
+    l2.className = 'ending-msg-line secondary';
+    l2.textContent = 'No worries.';
+    msgEl.appendChild(l2);
+  }, 4200);
+
+  window.setTimeout(() => {
+    footerEl.style.display = 'flex';
+  }, 6800);
+
+  root.querySelector('#end-sit-btn').addEventListener('click', () => {
+    footerEl.style.display = 'none';
+  });
+
+  root.querySelector('#end-desktop-btn').addEventListener('click', () => {
+    cancelAnimationFrame(animId);
+    window.removeEventListener('resize', resize);
+    onBackToDesktop();
+  });
+
+  const menuBtn = root.querySelector('#end-menu-btn');
+  if (menuBtn && onMainMenu) {
+    menuBtn.addEventListener('click', () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+      onMainMenu();
+    });
+  }
+
+  const newBtn = root.querySelector('#end-new-btn');
+  if (newBtn && onNewGame) {
+    newBtn.addEventListener('click', () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+      onNewGame();
+    });
+  }
+}

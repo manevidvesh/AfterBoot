@@ -1,0 +1,287 @@
+/* ==========================================================================
+   Stage-Reactive Theme Tokens & CRT Atmosphere
+   ========================================================================== */
+
+:root {
+  --font-ui: "Tahoma", "Verdana", "Segoe UI", sans-serif;
+  --font-mono: "Lucida Console", "Consolas", "Courier New", monospace;
+  --font-hand: "Georgia", "Times New Roman", serif;
+
+  /* Stage 1-2: Warm Nostalgia */
+  --bg-desktop-top: #7aa3c4;
+  --bg-desktop-mid: #b9c5d3;
+  --bg-desktop-bot: #edd4b2;
+  --surface: #efe8d8;
+  --surface-alt: #f8f3e8;
+  --surface-deep: #dfd4be;
+  --ink: #2a2421;
+  --ink-muted: #695e56;
+  --accent: #c96e7a;
+  --accent-soft: #f2cfd3;
+  --accent-blue: #52749c;
+  --highlight-yellow: #f6e2a5;
+  --border-light: #fffaf0;
+  --border-dark: #8c7d6b;
+  --border-deep: #4c4138;
+  --titlebar-active: linear-gradient(90deg, #5c7c9e 0%, #9b7d8e 60%, #d4949c 100%);
+  --titlebar-inactive: linear-gradient(90deg, #a69b8d 0%, #c4b8a8 100%);
+  --titlebar-ink: #fffaf4;
+  --crt-opacity: 0.14;
+  --crt-vignette: rgba(45, 30, 18, 0.24);
+  --wallpaper-filter: saturate(1) brightness(1);
+}
+
+/* Stage 3: Twilight Cooling */
+body[data-stage="3"] {
+  --bg-desktop-top: #5e7c9e;
+  --bg-desktop-mid: #9ba8bd;
+  --bg-desktop-bot: #d8c2b0;
+  --surface: #e6e0d4;
+  --surface-alt: #f2ede3;
+  --surface-deep: #d2cabd;
+  --accent: #b86674;
+  --titlebar-active: linear-gradient(90deg, #4b6584 0%, #7d6b80 65%, #b37e88 100%);
+  --crt-opacity: 0.18;
+  --wallpaper-filter: saturate(0.88) brightness(0.96);
+}
+
+/* Stage 4-5: Uncanny & Desaturated */
+body[data-stage="4"],
+body[data-stage="5"] {
+  --bg-desktop-top: #263147;
+  --bg-desktop-mid: #404b61;
+  --bg-desktop-bot: #5c5763;
+  --surface: #d4d3d8;
+  --surface-alt: #e4e3e8;
+  --surface-deep: #b6b5be;
+  --ink: #1a1b22;
+  --ink-muted: #4e505e;
+  --accent: #9c3d49;
+  --accent-soft: #d9b8bd;
+  --accent-blue: #384a6b;
+  --highlight-yellow: #dfd3a4;
+  --border-light: #efeff5;
+  --border-dark: #6b6c7a;
+  --border-deep: #2a2b36;
+  --titlebar-active: linear-gradient(90deg, #27334a 0%, #4d3c4e 65%, #7d3642 100%);
+  --titlebar-inactive: linear-gradient(90deg, #6d6f7c 0%, #8a8c98 100%);
+  --crt-opacity: 0.26;
+  --crt-vignette: rgba(10, 12, 22, 0.45);
+  --wallpaper-filter: saturate(0.52) contrast(1.08) brightness(0.82);
+}
+
+/* Stage 6: Quiet Reveal */
+body[data-stage="6"] {
+  --bg-desktop-top: #151d2e;
+  --bg-desktop-mid: #242d42;
+  --bg-desktop-bot: #373c4f;
+  --surface: #cfd2db;
+  --surface-alt: #e1e4ec;
+  --surface-deep: #aeb3c2;
+  --ink: #151821;
+  --ink-muted: #464c5c;
+  --accent: #8c4855;
+  --accent-soft: #d6c0c5;
+  --accent-blue: #2f4363;
+  --border-light: #ebedf5;
+  --border-dark: #5e6578;
+  --border-deep: #202430;
+  --titlebar-active: linear-gradient(90deg, #1b273d 0%, #31425e 100%);
+  --crt-opacity: 0.16;
+  --crt-vignette: rgba(6, 9, 18, 0.52);
+  --wallpaper-filter: saturate(0.42) brightness(0.76);
+}
+
+/* Stage 7-8: Pure Stillness (No Glitches) */
+body[data-stage="7"],
+body[data-stage="8"] {
+  --bg-desktop-top: #0b1324;
+  --bg-desktop-mid: #16223b;
+  --bg-desktop-bot: #23314f;
+  --surface: #182133;
+  --surface-alt: #1f2a40;
+  --surface-deep: #111827;
+  --ink: #e8edf7;
+  --ink-muted: #9eb0cf;
+  --accent: #f3c882;
+  --titlebar-active: linear-gradient(90deg, #1a2742 0%, #2b3f63 100%);
+  --crt-opacity: 0.05;
+  --crt-vignette: rgba(4, 8, 18, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+input,
+textarea,
+.selectable {
+  user-select: text;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0d10;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+#crt-frame {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  transition: filter 0.8s ease;
+}
+
+#app-root {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#crt-scanlines {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  opacity: var(--crt-opacity);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.28) 3px,
+    rgba(0, 0, 0, 0.28) 4px
+  );
+  transition: opacity 0.8s ease;
+}
+
+#crt-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  box-shadow: inset 0 0 90px var(--crt-vignette);
+  transition: box-shadow 0.8s ease;
+}
+
+#glitch-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9002;
+  opacity: 0;
+}
+
+#glitch-overlay.glitch-tear {
+  opacity: 1;
+  background: linear-gradient(
+    to bottom,
+    transparent 20%,
+    rgba(220, 90, 110, 0.14) 21%,
+    transparent 23%,
+    transparent 64%,
+    rgba(110, 175, 230, 0.16) 65%,
+    transparent 67%
+  );
+  animation: crtTear 0.24s steps(3) 1;
+}
+
+#glitch-overlay.glitch-flicker {
+  opacity: 1;
+  background: rgba(15, 18, 28, 0.28);
+  animation: crtFlicker 0.22s steps(2) 1;
+}
+
+@keyframes crtTear {
+  0% { transform: translateX(-4px); }
+  50% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes crtFlicker {
+  0% { opacity: 0.7; }
+  50% { opacity: 0.15; }
+  100% { opacity: 0; }
+}
+
+/* Shared Retro Bevels */
+.retro-panel {
+  background: var(--surface);
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-deep);
+  border-bottom: 2px solid var(--border-deep);
+  box-shadow: inset -1px -1px 0 var(--border-dark), inset 1px 1px 0 rgba(255,255,255,0.4);
+}
+
+.retro-inset {
+  background: var(--surface-alt);
+  border-top: 2px solid var(--border-dark);
+  border-left: 2px solid var(--border-dark);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.retro-btn {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 5px 12px;
+  cursor: pointer;
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-deep);
+  border-bottom: 2px solid var(--border-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.retro-btn:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.retro-btn:active:not(:disabled) {
+  border-top: 2px solid var(--border-deep);
+  border-left: 2px solid var(--border-deep);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+  transform: translate(1px, 1px);
+}
+
+.retro-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.retro-btn.primary {
+  background: var(--accent-soft);
+  font-weight: bold;
+}
+
+/* Custom retro scrollbars */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-deep);
+  border-left: 1px solid var(--border-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface);
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-deep);
+  border-bottom: 2px solid var(--border-deep);
+}

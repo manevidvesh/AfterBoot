@@ -1,56 +1,36 @@
-# AFTERBOOT — The Things We Left Behind
+# The Tara & Dhruv Project (`KeepsakeOS`)
 
-An interactive 404-first psychological mystery built for **Hack404**.
+A story-driven 2.5D bedroom exploration mystery, nostalgic romance, and retro early-2000s desktop narrative game.
 
-> *The 404 is the mystery. The computer is the tool. Tara is the reason to remember it.*
+## How to Run
 
----
+No Node.js or build step is required.
 
-## Experience Overview
+### Option 1: Double-click on Windows
+Run `start_game.bat` — it launches `server.py` on `http://127.0.0.1:4173` (with custom HTTP 404 support) and opens the game in your browser.
 
-When a visitor hits any nonexistent URL, they arrive at a restrained `404 — PAGE NOT FOUND` screen showing the missing path and an option to investigate an old late-1990s personal computer still running behind it:
-
-1. **404 Discovery:** The visitor inspects the missing route and boots into a 4:3 CRT monitor running a Win95/98-era desktop (`NetBrowse 4.0`, `My Computer`, `Recycle Bin`, `Notepad`, `Start` menu, taskbar, and draggable/minimizable/maximizable windows).
-2. **The 3-Clue 404 Puzzle:**
-   - **Browser History (`NetBrowse 4.0`):** Reveals the truncated route prefix `/archive/1999/???`.
-   - **Recycle Bin:** Restoring `look-up.html` reveals the deleted page slug `look-up`.
-   - **Notepad (`note_to_self.txt`):** Explains how to combine the prefix and restored slug into `/archive/1999/look-up`.
-3. **Recovery & Reveal:** Entering `/archive/1999/look-up` in `NetBrowse 4.0` recovers Tara's archived page—five curated conversation exchanges, one photograph (`last_photograph.bmp`), and one final voice transcript (`final_tape_04nov.wav`)—followed by the night-sky ending.
-
----
-
-## Genuine HTTP 404 Routing
-
-- `/` ([src/app/page.tsx](src/app/page.tsx)) serves `HTTP 200 OK`.
-- Any unmatched top-level or nested route ([src/app/not-found.tsx](src/app/not-found.tsx)) returns a genuine `HTTP 404 Not Found` with no redirects (`skipTrailingSlashRedirect: true` in [next.config.ts](next.config.ts)) and no HTTP 200 SPA fallback.
-- A persistent top bar always displays `404 — PAGE NOT FOUND`, the requested path, `SOUND: MUTED / ON`, `MOTION: FULL / REDUCED`, and a `HOME` link to `/`.
-
----
-
-## Local Setup & Verification
-
+### Option 2: Command line
 ```bash
-npm.cmd install
-npm.cmd run typecheck
-npm.cmd run build
-npm.cmd start
+python server.py 4173
 ```
+Then visit `http://127.0.0.1:4173` in Chrome, Edge, or Firefox.
 
-Run Playwright E2E tests:
-```bash
-npx.cmd playwright test
-```
+## Controls & Gameplay Flow
 
-Verify genuine HTTP 404 headers:
-```bash
-curl.exe -i http://localhost:3000/something-that-does-not-exist
-curl.exe -i http://localhost:3000/random/deep/missing/page
-```
+1. **2.5D Bedroom Exploration**:
+   - **Desktop**: `WASD` or Arrow Keys to walk, or click anywhere on the floor to move. Press `E` / `Space` (or click the prompt) to interact with objects (bed, study table, computer, chair, window, bookshelf, framed photographs, cupboard, yellow umbrella, chipped chai mug, memory box).
+   - **Mobile / Touch**: Use the on-screen D-pad + `E` button, or tap directly on the floor/objects.
+2. **Directed Command System**:
+   - Follow the persistent `COMMAND 01` → `COMMAND 16` prompt bar as it guides you from exploring Dhruv's room, discovering and booting the old 2003 computer, unlocking nostalgic memories, and experiencing increasingly unsettling directives.
+3. **KeepsakeOS Desktop & Room Link**:
+   - Use `✦ Keepsake → Step Back Into Room` anytime from the Desktop to revisit Dhruv's bedroom and notice how the environment subtly changes across story stages.
 
----
+## Custom 404 Route Compliance
 
-## Credits & AI Disclosure
+- `server.py` serves existing files only and returns an actual **HTTP `404 Not Found`** response with the custom-styled `404.html` page for all nonexistent shallow (`/missing`) and nested (`/a/b/c`) routes.
 
-- **Stack:** Next.js 16 (App Router), React 19, TypeScript, Playwright, Web Audio API, HTML5 `<canvas>`.
-- **Fonts:** `IBM Plex Mono` and `VT323` via `next/font/google`.
-- **AI Disclosure:** Built with assistance from an AI coding assistant for architecture, TypeScript/React/Canvas implementation, CSS styling, fictional dialogue authoring, and Playwright tests. All dialogue is statically pre-authored; no external LLM APIs are used at runtime.
+## AI & External Asset Disclosures
+
+- **No Live AI API Calls**: All archived chat matching (`ChatEngine.js`), commands (`CommandManager.js`), puzzles, and weirdness events run 100% locally using deterministic keyword/stem scoring and local state.
+- **Visual Assets**: All 2.5D room art, retro photographs, desktop icons, and starry night sky visuals are procedurally rendered on HTML5 `<canvas>` and inline SVG. No external or copyrighted image assets are used.
+- **Audio**: All chimes, ambient soundscapes, music loops, and voice-note tones are synthesized locally via Web Audio API (`SoundEngine.js`) with synchronized captions. Custom `.wav`/`.mp3` tracks can optionally be mapped via `AUDIO_ASSET_PATHS` in `src/engines/SoundEngine.js`.
