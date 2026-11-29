@@ -34,7 +34,7 @@ export const COMMAND_SEQUENCE = [
     id: 'cmd_open_chat',
     number: 'COMMAND 04',
     text: "Maybe there's something in the old chats.",
-    hint: 'Open Keepsake Chat and type anything to search saved conversations with Tara.',
+    hint: 'Open AfterBooth Chat and type anything to search saved conversations with Tara.',
     phase: 'desktop',
     weird: false
   },
@@ -76,7 +76,7 @@ export const COMMAND_SEQUENCE = [
     id: 'cmd_unlock_final_key',
     number: 'COMMAND 09',
     text: "Don't close that window. Unlock the final memory key.",
-    hint: "Open unlock_last_memory.key inside FORGOTTEN (check rules_for_dhruv.txt or Keepsake Chat for Tara's nickname for you).",
+    hint: "Open unlock_last_memory.key inside FORGOTTEN (check rules_for_dhruv.txt or AfterBooth Chat for Tara's nickname for you).",
     phase: 'desktop',
     weird: true
   },
@@ -219,10 +219,6 @@ export class CommandManager {
 
   _resetStuckTimer() {
     if (this.stuckTimer) clearTimeout(this.stuckTimer);
-    this.stuckTimer = window.setTimeout(() => {
-      this.showHint = true;
-      this.render();
-    }, 18000);
   }
 
   hide() {
@@ -263,11 +259,23 @@ export class CommandManager {
       <aside class="command-hud ${isWeird ? 'weird' : ''} ${glitchAnim ? 'glitching' : ''}" aria-live="polite">
         <div class="command-hud-head">
           <span>${objNum}</span>
-          <span>${stepNum} / ${COMMAND_SEQUENCE.length}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="command-hud-hint-btn" id="cmd-hint-toggle">${this.showHint ? 'Hide Hint' : '? Hint'}</button>
+            <span>${stepNum} / ${COMMAND_SEQUENCE.length}</span>
+          </div>
         </div>
         <div class="command-hud-text">${objNum}: ${displayText}</div>
         ${this.showHint ? `<div class="command-hud-hint">Hint: ${cmd.hint}</div>` : ''}
       </aside>
     `;
+
+    const hintBtn = this.hudRoot.querySelector('#cmd-hint-toggle');
+    if (hintBtn) {
+      hintBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.showHint = !this.showHint;
+        this.render();
+      });
+    }
   }
 }

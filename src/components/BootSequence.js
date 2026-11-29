@@ -53,7 +53,7 @@ export function mountBootSequence(root, onComplete) {
       terminal.style.display = 'block';
 
       const lines = [
-        { text: 'KEEPSAKE BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
+        { text: 'AFTERBOOTH BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
         {
           text: autoTriggered
             ? 'NOTICE: POWER SWITCH WAS NOT PRESSED BY USER.'

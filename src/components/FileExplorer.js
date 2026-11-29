@@ -51,18 +51,30 @@ export function renderFileExplorer(container, winApi, { initialFolderId, getTree
       grid.innerHTML = `
         <div class="lock-prompt-box">
           <div><strong>Folder "${folder.name}" is password-protected.</strong></div>
-          <div style="font-size:12px; color:var(--ink-muted);">Clue: ${PUZZLES.tara_password.hint}</div>
           <div style="display:flex; gap:8px; width:100%; max-width:300px;">
             <input type="text" class="retro-input retro-inset" id="tara-pw-input" placeholder="Enter 4-digit PIN..." maxlength="12" />
             <button class="retro-btn primary" id="tara-pw-submit">Unlock</button>
           </div>
+          <div>
+            <button type="button" class="retro-btn" id="tara-pw-hint-btn">Show Hint</button>
+          </div>
+          <div id="tara-pw-hint-box" class="hint-reveal-box" style="display:none;">${PUZZLES.tara_password.hint}</div>
           <div id="tara-pw-msg" style="font-size:12px; color:#8f2434;"></div>
         </div>
       `;
 
       const input = grid.querySelector('#tara-pw-input');
       const submitBtn = grid.querySelector('#tara-pw-submit');
+      const hintBtn = grid.querySelector('#tara-pw-hint-btn');
+      const hintBox = grid.querySelector('#tara-pw-hint-box');
       const msgEl = grid.querySelector('#tara-pw-msg');
+
+      hintBtn.addEventListener('click', () => {
+        SoundEngine.playClick();
+        const shown = hintBox.style.display !== 'none';
+        hintBox.style.display = shown ? 'none' : 'block';
+        hintBtn.textContent = shown ? 'Show Hint' : 'Hide Hint';
+      });
 
       const tryUnlock = () => {
         if (PuzzleEngine.checkTaraPassword(input.value)) {
@@ -140,11 +152,11 @@ export function renderFileExplorer(container, winApi, { initialFolderId, getTree
 
   // Keep current subfolder intact when file system mutates dynamically
   const onFsChanged = () => renderView();
-  window.addEventListener('keepsake:fs-changed', onFsChanged);
+  window.addEventListener('afterbooth:fs-changed', onFsChanged);
 
   renderView();
 
   return () => {
-    window.removeEventListener('keepsake:fs-changed', onFsChanged);
+    window.removeEventListener('afterbooth:fs-changed', onFsChanged);
   };
 }

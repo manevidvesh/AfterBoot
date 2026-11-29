@@ -19,6 +19,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
         'do_not_open',
         'notes_outer',
         'trash',
+        'games',
         'doc_dhruv_notes',
         'app_chat',
         'app_music',
@@ -40,7 +41,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
     },
     app_chat: {
       id: 'app_chat',
-      name: 'Keepsake Chat',
+      name: 'AfterBooth Chat',
       kind: 'app',
       appId: 'chat',
       icon: 'chat'
@@ -196,6 +197,19 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       children: ['doc_unsent']
     },
     doc_unsent: { id: 'doc_unsent', name: 'unsent_apology.txt', kind: 'doc', docId: 'unsent_draft', icon: 'note' },
+
+    // Internet Classic Games Folder
+    games: {
+      id: 'games',
+      name: 'Games',
+      kind: 'folder',
+      parent: 'desktop',
+      icon: 'folder_games',
+      children: ['game_minesweeper', 'game_snake', 'game_breakout']
+    },
+    game_minesweeper: { id: 'game_minesweeper', name: 'minesweeper.exe', kind: 'game', gameId: 'minesweeper', icon: 'game_mine' },
+    game_snake: { id: 'game_snake', name: 'snake.exe', kind: 'game', gameId: 'snake', icon: 'game_snake' },
+    game_breakout: { id: 'game_breakout', name: 'brick_breaker.exe', kind: 'game', gameId: 'breakout', icon: 'game_breakout' },
 
     // Phantom Folder
     phantom_remember: {

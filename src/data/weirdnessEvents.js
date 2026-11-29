@@ -155,7 +155,7 @@ export const WEIRDNESS_EVENTS = [
     weight: 9,
     once: true,
     type: 'repeat_toast',
-    title: 'Keepsake Reminder',
+    title: 'AfterBooth Reminder',
     message: 'Did you eat today, Dhruv?'
   },
   {

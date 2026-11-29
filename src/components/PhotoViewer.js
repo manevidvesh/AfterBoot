@@ -91,14 +91,28 @@ export function renderPhotoViewer(container, winApi, {
 
       content.innerHTML = `
         <div class="puzzle-card">
-          <div><strong>Missing Photograph: Observatory Hill</strong></div>
-          <div style="font-size:12px; color:var(--ink-muted);">${PUZZLES.photo_reconstruct.hint}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div><strong>Missing Photograph: Observatory Hill</strong></div>
+            <button type="button" class="retro-btn" id="photo-hint-btn">Show Hint</button>
+          </div>
+          <div id="photo-hint-box" class="hint-reveal-box" style="display:none;">${PUZZLES.photo_reconstruct.hint}</div>
           <div class="tile-grid" id="tile-grid"></div>
           <div style="text-align:center; font-size:11.5px; color:var(--ink-muted);" id="tile-hint">
             Click one tile, then click another tile to swap them.
           </div>
         </div>
       `;
+
+      const photoHintBtn = content.querySelector('#photo-hint-btn');
+      const photoHintBox = content.querySelector('#photo-hint-box');
+      if (photoHintBtn && photoHintBox) {
+        photoHintBtn.addEventListener('click', () => {
+          SoundEngine.playClick();
+          const shown = photoHintBox.style.display !== 'none';
+          photoHintBox.style.display = shown ? 'none' : 'block';
+          photoHintBtn.textContent = shown ? 'Show Hint' : 'Hide Hint';
+        });
+      }
 
       // Render source observatory_night offscreen canvas to slice tiles
       const offscreen = document.createElement('canvas');

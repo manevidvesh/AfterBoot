@@ -512,6 +512,87 @@
   font-size: 12px;
 }
 
+.hint-reveal-box {
+  padding: 6px 8px;
+  background: #fff9e6;
+  border: 1px dashed var(--border-dark);
+  font-size: 11.5px;
+  color: #4f4222;
+  line-height: 1.45;
+}
+
+/* Classic Games */
+.game-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.game-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--surface-alt);
+}
+
+.game-lcd {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  background: #14181e;
+  color: #f0626f;
+  padding: 2px 6px;
+  border: 1px solid #3d4452;
+}
+
+.mine-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 28px);
+  gap: 2px;
+  padding: 6px;
+  background: #9aa0aa;
+}
+
+.mine-cell {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d9dde3;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #7d838e;
+  border-bottom: 2px solid #7d838e;
+  cursor: pointer;
+}
+
+.mine-cell.revealed {
+  background: #c6cbd4;
+  border: 1px solid #969ca8;
+  cursor: default;
+}
+
+.game-canvas {
+  display: block;
+  background: #0d131c;
+}
+
+.snake-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 @media (max-width: 680px) {
   .os-window {
     left: 6px !important;

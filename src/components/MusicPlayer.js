@@ -95,8 +95,11 @@ export function renderMusicPlayer(container, winApi, {
 
       ${currentTrack.id === 'corrupted_track' && !songIdSolved ? `
         <div class="puzzle-card">
-          <div><strong>Untitled Track Detected:</strong> What is the real name of this song?</div>
-          <div style="font-size:11.5px; color:var(--ink-muted);">${PUZZLES.song_id.hint}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div><strong>Untitled Track Detected:</strong> What is the real name of this song?</div>
+            <button type="button" class="retro-btn" id="song-hint-btn">Show Hint</button>
+          </div>
+          <div id="song-hint-box" class="hint-reveal-box" style="display:none;">${PUZZLES.song_id.hint}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${PUZZLES.song_id.options
               .map((opt) => `<button class="retro-btn song-opt-btn" data-opt="${opt}">${opt}</button>`)
@@ -202,6 +205,17 @@ export function renderMusicPlayer(container, winApi, {
     });
 
     // Song ID puzzle bindings
+    const songHintBtn = body.querySelector('#song-hint-btn');
+    const songHintBox = body.querySelector('#song-hint-box');
+    if (songHintBtn && songHintBox) {
+      songHintBtn.addEventListener('click', () => {
+        SoundEngine.playClick();
+        const shown = songHintBox.style.display !== 'none';
+        songHintBox.style.display = shown ? 'none' : 'block';
+        songHintBtn.textContent = shown ? 'Show Hint' : 'Hide Hint';
+      });
+    }
+
     body.querySelectorAll('.song-opt-btn').forEach((b) => {
       b.addEventListener('click', () => {
         if (PuzzleEngine.checkSongId(b.dataset.opt)) {

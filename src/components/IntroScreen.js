@@ -13,7 +13,7 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
       <div class="intro-crt-glow"></div>
 
       <div class="intro-topbar">
-        <span>KEEPSAKE_TERMINAL // MEM_SECTOR 00</span>
+        <span>AFTERBOOTH_TERMINAL // MEM_SECTOR 00</span>
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="intro-mute-btn" id="intro-mute-btn">${state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON'}</button>
           <a href="/" class="intro-mute-btn" style="text-decoration:none;">HOME (/)</a>

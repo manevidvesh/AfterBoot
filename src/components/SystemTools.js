@@ -13,12 +13,36 @@ export function renderMemoryTimeline(container, winApi, { getState }) {
   winApi.setStatus(`Current: Stage ${s.stage} / 8`, 'Notebook');
 
   const checklist = [
-    { label: 'Unlock TARA folder (Hint: NOTHING folder)', done: s.completedPuzzles.includes('tara_password') },
-    { label: 'Read letters & notes, explore memories, and open OUR_SONGS', done: s.stage >= 3 },
-    { label: 'Identify corrupted song in OUR_SONGS (Hint: ticket stub)', done: s.completedPuzzles.includes('song_id') },
-    { label: 'Reconstruct missing Observatory photo in FORGOTTEN', done: s.completedPuzzles.includes('photo_reconstruct') },
-    { label: 'Unlock final memory key in FORGOTTEN (unlock_last_memory.key)', done: s.completedPuzzles.includes('final_phrase') },
-    { label: 'Open THE_LAST_MEMORY & listen to TARA_LAST_RECORDING.wav', done: s.stage >= 7 }
+    {
+      label: 'Unlock TARA folder',
+      hint: 'Check the NOTHING folder or dhruv_notes.txt on the desktop.',
+      done: s.completedPuzzles.includes('tara_password')
+    },
+    {
+      label: 'Read letters & notes, explore memories, and open OUR_SONGS',
+      hint: 'Open TARA → letters_and_notes and read at least two notes, then check OUR_SONGS.',
+      done: s.stage >= 3
+    },
+    {
+      label: 'Identify corrupted song in OUR_SONGS',
+      hint: 'Read ticket_stub_back.txt inside TARA → letters_and_notes.',
+      done: s.completedPuzzles.includes('song_id')
+    },
+    {
+      label: 'Reconstruct missing Observatory photo in FORGOTTEN',
+      hint: PUZZLES.photo_reconstruct.hint,
+      done: s.completedPuzzles.includes('photo_reconstruct')
+    },
+    {
+      label: 'Unlock final memory key in FORGOTTEN (unlock_last_memory.key)',
+      hint: PUZZLES.final_phrase.hint,
+      done: s.completedPuzzles.includes('final_phrase')
+    },
+    {
+      label: 'Open THE_LAST_MEMORY & listen to TARA_LAST_RECORDING.wav',
+      hint: 'Double-click THE_LAST_MEMORY on the desktop once unlocked.',
+      done: s.stage >= 7
+    }
   ];
 
   container.innerHTML = `
@@ -28,18 +52,32 @@ export function renderMemoryTimeline(container, winApi, { getState }) {
         This computer saves your progress automatically in this browser.
       </div>
     </div>
-    <div class="retro-inset" style="padding:10px; display:flex; flex-direction:column; gap:7px; flex:1; overflow:auto;">
+    <div class="retro-inset" style="padding:10px; display:flex; flex-direction:column; gap:8px; flex:1; overflow:auto;">
       ${checklist
         .map(
-          (item) => `
-          <div style="display:flex; gap:8px; align-items:center; font-size:12.5px; ${item.done ? 'color:var(--ink-muted); text-decoration:line-through;' : ''}">
-            <span>${item.done ? '☑' : '☐'}</span>
-            <span>${item.label}</span>
+          (item, idx) => `
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:12.5px; ${item.done ? 'color:var(--ink-muted); text-decoration:line-through;' : ''}">
+              <span>${item.done ? '☑' : '☐'} ${item.label}</span>
+              <button type="button" class="retro-btn tl-hint-btn" data-idx="${idx}" style="font-size:11px; padding:2px 6px;">Hint</button>
+            </div>
+            <div class="hint-reveal-box" id="tl-hint-${idx}" style="display:none;">${item.hint}</div>
           </div>`
         )
         .join('')}
     </div>
   `;
+
+  container.querySelectorAll('.tl-hint-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SoundEngine.playClick();
+      const box = container.querySelector(`#tl-hint-${btn.dataset.idx}`);
+      if (!box) return;
+      const shown = box.style.display !== 'none';
+      box.style.display = shown ? 'none' : 'block';
+      btn.textContent = shown ? 'Hint' : 'Hide';
+    });
+  });
 }
 
 export function renderFinalPhrasePuzzle(container, winApi, { getState, onSolvedPhrase }) {
@@ -50,11 +88,14 @@ export function renderFinalPhrasePuzzle(container, winApi, { getState, onSolvedP
 
   container.innerHTML = `
     <div class="puzzle-card">
-      <div><strong>Encrypted Autumn Memory Lock</strong></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong>Encrypted Autumn Memory Lock</strong>
+        <button type="button" class="retro-btn" id="final-hint-btn">Show Hint</button>
+      </div>
       <div style="font-size:12.5px; line-height:1.5;">
         "What did I always call you whenever you stared up at the night sky instead of answering me?"
       </div>
-      <div style="font-size:11.5px; color:var(--ink-muted);">Hint: ${PUZZLES.final_phrase.hint}</div>
+      <div id="final-hint-box" class="hint-reveal-box" style="display:none;">${PUZZLES.final_phrase.hint}</div>
       <div style="display:flex; gap:8px;">
         <input type="text" class="retro-input retro-inset" id="final-phrase-input" placeholder="Enter nickname..." ${solved ? 'disabled value="Astronomer"' : ''} />
         <button class="retro-btn primary" id="final-phrase-btn" ${solved ? 'disabled' : ''}>${solved ? '✓ Unlocked' : 'Verify'}</button>
@@ -62,6 +103,17 @@ export function renderFinalPhrasePuzzle(container, winApi, { getState, onSolvedP
       <div id="final-phrase-msg" style="font-size:12px; color:#8f2434;"></div>
     </div>
   `;
+
+  const finalHintBtn = container.querySelector('#final-hint-btn');
+  const finalHintBox = container.querySelector('#final-hint-box');
+  if (finalHintBtn && finalHintBox) {
+    finalHintBtn.addEventListener('click', () => {
+      SoundEngine.playClick();
+      const shown = finalHintBox.style.display !== 'none';
+      finalHintBox.style.display = shown ? 'none' : 'block';
+      finalHintBtn.textContent = shown ? 'Show Hint' : 'Hide Hint';
+    });
+  }
 
   if (!solved) {
     const input = container.querySelector('#final-phrase-input');
@@ -89,7 +141,7 @@ export function renderFinalPhrasePuzzle(container, winApi, { getState, onSolvedP
 export function renderSettingsWindow(container, winApi, { getState, onVolumeChange, onToggleMute, onResetGame }) {
   const s = getState();
   winApi.setTitle('⚙ System & Save Settings');
-  winApi.setStatus('KeepsakeOS 2.04', 'Local Save Active');
+  winApi.setStatus('AfterBoothOS 2.04', 'Local Save Active');
 
   container.innerHTML = `
     <div class="puzzle-card">
@@ -106,7 +158,7 @@ export function renderSettingsWindow(container, winApi, { getState, onVolumeChan
     <div class="puzzle-card">
       <strong>Save Data & Replay</strong>
       <div style="font-size:12px; color:var(--ink-muted);">
-        Current Stage: ${s.stage} / 8 • Puzzles Solved: ${s.completedPuzzles.length} / 5
+        Current Stage: ${s.stage} / 8 • Puzzles Solved: ${s.completedPuzzles.length} / 4
       </div>
       <div>
         <button class="retro-btn" id="set-reset-btn" style="color:#8f2434;">Reset Game Progress (Start Over)</button>

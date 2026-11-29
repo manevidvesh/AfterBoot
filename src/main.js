@@ -1,5 +1,5 @@
 // ============================================================================
-// Main Application Orchestrator: The Tara & Dhruv Project (KeepsakeOS)
+// Main Application Orchestrator: The Tara & Dhruv Project (AfterBoothOS)
 // ============================================================================
 
 import { SaveSystem } from './engines/SaveSystem.js';
@@ -30,6 +30,11 @@ import {
   renderFinalPhrasePuzzle,
   renderSettingsWindow
 } from './components/SystemTools.js';
+import {
+  renderMinesweeper,
+  renderSnakeGame,
+  renderBrickBreaker
+} from './components/ClassicGames.js';
 import {
   mountWalkToWindowCutscene,
   mountLastRecording,
@@ -96,7 +101,7 @@ function openDocumentWindow(docId, fileNameOverride) {
 }
 
 function notifyFsChanged() {
-  window.dispatchEvent(new CustomEvent('keepsake:fs-changed'));
+  window.dispatchEvent(new CustomEvent('afterbooth:fs-changed'));
 }
 
 function openExplorerWindow(folderId = 'desktop') {
@@ -144,7 +149,7 @@ function openExplorerWindow(folderId = 'desktop') {
 function openChatWindow() {
   winMgr.openWindow({
     id: 'app_chat',
-    title: '💬 Keepsake Chat',
+    title: '💬 AfterBooth Chat',
     width: 520,
     height: 440,
     render: (body, winApi) =>
@@ -273,6 +278,34 @@ function openSettingsWindow() {
   });
 }
 
+function openGameWindow(gameId) {
+  const configs = {
+    minesweeper: {
+      id: 'game_minesweeper',
+      title: '💣 Minesweeper',
+      width: 340,
+      height: 410,
+      render: (body, winApi) => renderMinesweeper(body, winApi)
+    },
+    snake: {
+      id: 'game_snake',
+      title: '🐍 Snake.exe',
+      width: 380,
+      height: 460,
+      render: (body, winApi) => renderSnakeGame(body, winApi)
+    },
+    breakout: {
+      id: 'game_breakout',
+      title: '🧱 Brick Breaker',
+      width: 390,
+      height: 395,
+      render: (body, winApi) => renderBrickBreaker(body, winApi)
+    }
+  };
+  const cfg = configs[gameId];
+  if (cfg) winMgr.openWindow(cfg);
+}
+
 function stopActiveLoops() {
   if (weirdnessEngine) weirdnessEngine.stop();
   if (envEvents) envEvents.stop();
@@ -369,6 +402,8 @@ function activateNode(node) {
     openPhotoWindow('observatory_night', true);
   } else if (node.kind === 'puzzle_phrase') {
     openFinalPhraseWindow();
+  } else if (node.kind === 'game') {
+    openGameWindow(node.gameId);
   } else if (node.kind === 'final_recording') {
     launchLastRecordingStage7();
   } else if (node.kind === 'app') {
@@ -601,6 +636,7 @@ function mountDesktopEnvironment() {
       if (act === 'chat') openChatWindow();
       if (act === 'music') openMusicWindow();
       if (act === 'photos') openPhotoWindow();
+      if (act === 'games') openExplorerWindow('games');
       if (act === 'explorer') openExplorerWindow('desktop');
       if (act === 'timeline') openTimelineWindow();
       if (act === 'room') mountRoomEnvironment();
@@ -629,7 +665,7 @@ function mountDesktopEnvironment() {
   if (state.stage === 1) {
     window.setTimeout(() => {
       notifications.push({
-        title: 'KeepsakeOS Login',
+        title: 'AfterBoothOS Login',
         message: 'Welcome back, Dhruv. Last session: 8,081 days ago.',
         weird: true
       });

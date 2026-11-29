@@ -127,6 +127,21 @@
   padding-top: 4px;
 }
 
+.command-hud-hint-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e8c788;
+  border: 1px solid rgba(232, 199, 136, 0.45);
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.command-hud-hint-btn:hover {
+  background: rgba(232, 199, 136, 0.22);
+}
+
 /* Room Bottom-Right Controls & Audio Mini Bar */
 .room-controls-badge {
   position: fixed;

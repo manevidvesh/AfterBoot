@@ -85,6 +85,32 @@ export function renderIconSvg(name, size = 36) {
     hint: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
       <rect x="5" y="5" width="22" height="22" rx="3" fill="#f6e2a5" stroke="#5e4c1e" stroke-width="1.5"/>
       <text x="16" y="21" text-anchor="middle" font-size="14" font-weight="bold" fill="#5e4c1e">?</text>
+    </svg>`,
+    folder_games: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <path d="M3 7h10l2 3h14v15H3z" fill="#89b896" stroke="#23472d" stroke-width="1.5"/>
+      <path d="M3 10h26v15H3z" fill="#a7d4b3" stroke="#23472d" stroke-width="1.5"/>
+      <rect x="10" y="14" width="12" height="7" rx="2" fill="#23472d"/>
+      <circle cx="14" cy="17.5" r="1.1" fill="#f6e292"/>
+      <circle cx="18.5" cy="17.5" r="1.1" fill="#f2b8c0"/>
+    </svg>`,
+    game_mine: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="5" y="5" width="22" height="22" rx="2" fill="#d0d5dd" stroke="#3c424d" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="5" fill="#22252b"/>
+      <path d="M16 8v16M8 16h16M11 11l10 10M21 11l-10 10" stroke="#22252b" stroke-width="1.8"/>
+      <circle cx="14.3" cy="14.3" r="1.4" fill="#ffffff"/>
+    </svg>`,
+    game_snake: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="5" y="5" width="22" height="22" rx="2" fill="#102116" stroke="#2c593c" stroke-width="1.5"/>
+      <path d="M9 20h7v-6h6v-4" fill="none" stroke="#6ee093" stroke-width="3.2" stroke-linecap="square"/>
+      <rect x="20" y="19" width="3.5" height="3.5" fill="#f28b96"/>
+    </svg>`,
+    game_breakout: `<svg width="${s}" height="${s}" viewBox="0 0 32 32">
+      <rect x="5" y="5" width="22" height="22" rx="2" fill="#121a2d" stroke="#2f4269" stroke-width="1.5"/>
+      <rect x="8" y="8" width="5" height="3" fill="#eb7c86"/>
+      <rect x="14" y="8" width="5" height="3" fill="#f2b86d"/>
+      <rect x="20" y="8" width="5" height="3" fill="#8ab4e8"/>
+      <circle cx="16" cy="17" r="2" fill="#f6e292"/>
+      <rect x="11" y="23" width="10" height="2.6" fill="#f3ede0"/>
     </svg>`
   };
   return map[name] || map.note;
