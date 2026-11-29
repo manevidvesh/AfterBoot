@@ -444,12 +444,61 @@ export const Win95Desktop: React.FC<Win95DesktopProps> = ({
   const openWindowsList = Object.values(windows).filter((w) => w.isOpen);
   const currentDoc = ARCHIVE_DOCUMENTS[activeDocId] ?? ARCHIVE_DOCUMENTS.dhruv_notes;
 
+  const stageNum = discoveries.routeRecovered
+    ? 6
+    : allForgottenSolved
+    ? 5
+    : discoveries.songIdSolved
+    ? 4
+    : discoveries.taraUnlocked
+    ? 2
+    : 1;
+
+  const currentObjective = !discoveries.taraUnlocked
+    ? {
+        code: "OBJECTIVE 01",
+        text: "Unlock the TARA folder.",
+        hint: "Open My Computer → NOTHING → small_clue.txt to find the 4-digit August PIN.",
+      }
+    : !discoveries.songIdSolved
+    ? {
+        code: "OBJECTIVE 02",
+        text: "Explore Tara's notes and identify the corrupted song.",
+        hint: "Check TARA\\letters_and_notes\\ticket_stub_back.txt, then open Tape Deck → Track 03.",
+      }
+    : !allForgottenSolved
+    ? {
+        code: "OBJECTIVE 03",
+        text: "Repair the three broken fragments inside FORGOTTEN.",
+        hint: "Fix the Observatory photo tiles, order the 4 voice fragments, and unlock locked_journal.enc.",
+      }
+    : !discoveries.routeRecovered
+    ? {
+        code: "OBJECTIVE 04",
+        text: "Reconstruct the missing 404 route in NetBrowse 4.0.",
+        hint: "Check NetBrowse History and restore look-up.html in Recycle Bin, then enter the full route.",
+      }
+    : {
+        code: "OBJECTIVE 05",
+        text: "Read Tara's recovered page and listen to the final tape.",
+        hint: "Click PLAY / READ TAPE, then step outside to look up.",
+      };
+
   return (
     <div className="crt-monitor-casing" data-testid="crt-monitor">
-      <div className={`crt-43-screen ${discoveries.songIdSolved ? "is-uneasy" : ""}`}>
+      <div className="crt-43-screen keepsake-screen" data-stage={stageNum}>
         {!reducedMotion && <div className="crt-scanlines" aria-hidden="true" />}
 
         <div className="win95-desktop" data-testid="retro-desktop">
+          {/* Objective-Oriented HUD */}
+          <div className="objective-hud" role="status" aria-live="polite" data-testid="objective-hud">
+            <div className="objective-row">
+              <span className="objective-badge">{currentObjective.code}</span>
+              <strong className="objective-text">{currentObjective.text}</strong>
+            </div>
+            <div className="objective-hint">{currentObjective.hint}</div>
+          </div>
+
           {/* Desktop Icons */}
           <div className="win95-icons" role="navigation" aria-label="Desktop icons">
             <button

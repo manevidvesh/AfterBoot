@@ -2670,3 +2670,193 @@ a {
   border: 1px solid #9e9a8e;
   font-size: 0.74rem;
 }
+
+/* ======================== KEEPSAKEOS VISUAL THEME & OBJECTIVE HUD ======================== */
+
+.keepsake-screen {
+  --ks-bg-top: #7aa3c4;
+  --ks-bg-mid: #b9c5d3;
+  --ks-bg-bot: #edd4b2;
+  --ks-surface: #efe8d8;
+  --ks-surface-alt: #f8f3e8;
+  --ks-surface-deep: #dfd4be;
+  --ks-ink: #2a2421;
+  --ks-ink-muted: #5d534c;
+  --ks-accent: #c96e7a;
+  --ks-accent-blue: #52749c;
+  --ks-border-light: #fffaf0;
+  --ks-border-dark: #8c7d6b;
+  --ks-titlebar: linear-gradient(90deg, #5c7c9e 0%, #9b7d8e 60%, #d4949c 100%);
+  background: linear-gradient(135deg, var(--ks-bg-top) 0%, var(--ks-bg-mid) 56%, var(--ks-bg-bot) 100%);
+  transition: background 0.9s ease;
+}
+
+.keepsake-screen[data-stage="4"],
+.keepsake-screen[data-stage="5"] {
+  --ks-bg-top: #263147;
+  --ks-bg-mid: #404b61;
+  --ks-bg-bot: #5c5763;
+  --ks-surface: #d4d3d8;
+  --ks-surface-alt: #e4e3e8;
+  --ks-surface-deep: #b6b5be;
+  --ks-ink: #1a1b22;
+  --ks-ink-muted: #4e505e;
+  --ks-accent: #9c3d49;
+  --ks-accent-blue: #384a6b;
+  --ks-border-light: #efeff5;
+  --ks-border-dark: #6b6c7a;
+  --ks-titlebar: linear-gradient(90deg, #27334a 0%, #4d3c4e 65%, #7d3642 100%);
+}
+
+.keepsake-screen[data-stage="6"] {
+  --ks-bg-top: #151d2e;
+  --ks-bg-mid: #242d42;
+  --ks-bg-bot: #373c4f;
+  --ks-surface: #cfd2db;
+  --ks-surface-alt: #e1e4ec;
+  --ks-surface-deep: #aeb3c2;
+  --ks-ink: #151821;
+  --ks-ink-muted: #464c5c;
+  --ks-accent: #8c4855;
+  --ks-accent-blue: #2f4363;
+  --ks-border-light: #ebedf5;
+  --ks-border-dark: #5e6578;
+  --ks-titlebar: linear-gradient(90deg, #1b273d 0%, #31425e 100%);
+}
+
+.keepsake-screen .win95-window {
+  background: var(--ks-surface);
+  color: var(--ks-ink);
+  border-top: 2px solid var(--ks-border-light);
+  border-left: 2px solid var(--ks-border-light);
+  border-right: 2px solid var(--ks-border-dark);
+  border-bottom: 2px solid var(--ks-border-dark);
+  box-shadow: 5px 6px 0 rgba(16, 12, 14, 0.28);
+}
+
+.keepsake-screen .win95-titlebar {
+  background: var(--ks-titlebar);
+  color: #fffaf4;
+}
+
+.keepsake-screen .win95-ctrl-btn,
+.keepsake-screen .win95-btn {
+  background: var(--ks-surface);
+  color: var(--ks-ink);
+  border-top: 2px solid var(--ks-border-light);
+  border-left: 2px solid var(--ks-border-light);
+  border-right: 2px solid var(--ks-border-dark);
+  border-bottom: 2px solid var(--ks-border-dark);
+}
+
+.keepsake-screen .win95-btn-primary {
+  background: var(--ks-accent-blue);
+  color: #fffaf4;
+}
+
+.keepsake-screen .win95-inset-box,
+.keepsake-screen .win95-notepad-pre {
+  background: var(--ks-surface-alt);
+  color: var(--ks-ink);
+  border-top: 2px solid var(--ks-border-dark);
+  border-left: 2px solid var(--ks-border-dark);
+  border-right: 2px solid var(--ks-border-light);
+  border-bottom: 2px solid var(--ks-border-light);
+}
+
+.keepsake-screen .win95-taskbar,
+.keepsake-screen .win95-start-menu,
+.keepsake-screen .win95-dialog {
+  background: var(--ks-surface);
+  color: var(--ks-ink);
+  border-top: 2px solid var(--ks-border-light);
+}
+
+.keepsake-screen .start-menu-rail {
+  background: var(--ks-accent-blue);
+}
+
+.keepsake-screen .win95-start-btn {
+  background: var(--ks-surface-alt);
+  color: var(--ks-ink);
+}
+
+.keepsake-screen .win95-task-btn {
+  background: var(--ks-surface-deep);
+  color: var(--ks-ink);
+}
+
+.keepsake-screen .win95-task-btn.is-active {
+  background: var(--ks-surface-alt);
+}
+
+.keepsake-screen .win95-icon-btn {
+  color: #fffaf4;
+  text-shadow: 1px 1px 2px rgba(18, 12, 10, 0.72);
+}
+
+/* Objective-Oriented Banner */
+
+.objective-hud {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  max-width: 440px;
+  padding: 0.45rem 0.65rem;
+  background: rgba(248, 243, 232, 0.94);
+  color: #2a2421;
+  border-top: 2px solid #fffaf0;
+  border-left: 2px solid #fffaf0;
+  border-right: 2px solid #8c7d6b;
+  border-bottom: 2px solid #8c7d6b;
+  box-shadow: 3px 4px 0 rgba(16, 12, 14, 0.22);
+  z-index: 6;
+  font-size: 0.75rem;
+}
+
+.keepsake-screen[data-stage="4"] .objective-hud,
+.keepsake-screen[data-stage="5"] .objective-hud,
+.keepsake-screen[data-stage="6"] .objective-hud {
+  background: rgba(228, 227, 232, 0.94);
+  color: #1a1b22;
+}
+
+.objective-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.objective-badge {
+  padding: 0.1rem 0.4rem;
+  background: var(--ks-accent-blue);
+  color: #fffaf4;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.keepsake-screen[data-stage="4"] .objective-badge,
+.keepsake-screen[data-stage="5"] .objective-badge {
+  background: var(--ks-accent);
+}
+
+.objective-text {
+  font-size: 0.78rem;
+}
+
+.objective-hint {
+  margin-top: 0.2rem;
+  font-size: 0.71rem;
+  color: var(--ks-ink-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .objective-hud {
+    position: static;
+    max-width: none;
+    margin: 0.45rem 0.45rem 0;
+  }
+}
