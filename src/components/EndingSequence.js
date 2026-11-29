@@ -46,14 +46,39 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
     if (finished) return;
     finished = true;
     if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('keydown', onKey);
     scene?.dispose?.();
     onComplete();
   };
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') finish();
+  };
+  window.addEventListener('keydown', onKey);
 
   document.getElementById('cutscene-skip-btn')?.addEventListener('click', () => {
     SoundEngine.playClick();
     finish();
   });
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    player.x = 245;
+    player.y = 280;
+    player.facing = 'up';
+    player.moving = false;
+    scene.render({
+      player,
+      nearestObj: null,
+      stage: 6,
+      highlightComputer: false,
+      computerOn: false,
+      photoBlink: false,
+      chairDisplaced: false,
+      timeSec: 0
+    });
+    window.setTimeout(finish, 900);
+    return;
+  }
 
   const walkDuration = 2400;
   const loop = (now) => {
@@ -72,7 +97,7 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
       nearestObj: null,
       stage: 6,
       highlightComputer: false,
-      computerOn: true,
+      computerOn: false,
       photoBlink: false,
       chairDisplaced: false,
       timeSec: elapsed / 1000
@@ -173,33 +198,45 @@ export function mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onM
   `;
 
   window.setTimeout(() => {
-    mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu });
-  }, 1600);
+    mountWalkToWindowCutscene(root, {
+      onComplete: () => {
+        mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu });
+      }
+    });
+  }, 1500);
 }
 
 export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu }) {
   SoundEngine.updateAmbient(8);
   SoundEngine.startTrackLoop('ending_star', () => false);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   root.innerHTML = `
     <div class="ending-sky-screen">
       <canvas class="sky-canvas" id="sky-canvas"></canvas>
       <div class="ending-messages" id="ending-messages"></div>
-      <div class="ending-footer" id="ending-footer" style="display:none;">
-        <button class="ending-btn" id="end-sit-btn">Just Watch the Sky</button>
-        <button class="ending-btn" id="end-desktop-btn">Revisit Memories</button>
-        <a href="/" class="ending-btn" style="text-decoration:none;">Return Home (/)</a>
-        ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">404 Entry</button>' : ''}
-        ${onNewGame ? '<button class="ending-btn" id="end-new-btn">Start New Journey</button>' : ''}
+      <button class="room-mini-btn" id="sky-skip-btn" style="position:fixed; bottom:24px; right:20px; z-index:8400; padding:6px 12px;">Skip</button>
+      <div class="ending-final-card" id="ending-final-card" style="display:none;">
+        <div class="ending-card-title">AFTERBOOT</div>
+        <div class="ending-card-sub">SOME MEMORIES NEVER LOG OUT.</div>
+        <div class="ending-card-end">END.</div>
+        <div class="ending-footer" style="opacity:1; animation:none; margin-top:20px;">
+          <button class="ending-btn" id="end-sit-btn">Watch the Sky</button>
+          <button class="ending-btn" id="end-desktop-btn">Revisit Memories</button>
+          <a href="/" class="ending-btn" style="text-decoration:none;">Return Home (/)</a>
+          ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">404 Entry</button>' : ''}
+          ${onNewGame ? '<button class="ending-btn" id="end-new-btn">Start New Journey</button>' : ''}
+        </div>
       </div>
     </div>
   `;
 
   const canvas = root.querySelector('#sky-canvas');
   const msgEl = root.querySelector('#ending-messages');
-  const footerEl = root.querySelector('#ending-footer');
+  const finalCardEl = root.querySelector('#ending-final-card');
+  const skipBtn = root.querySelector('#sky-skip-btn');
 
-  // Starry night procedural canvas
+  // Starry night procedural canvas with slowly clearing clouds revealing Vega
   const resize = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -215,12 +252,16 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
     speed: 0.015 + Math.random() * 0.025
   }));
 
+  const skyStartTime = performance.now();
   let animId = null;
   let t = 0;
 
   const drawSky = () => {
     if (!document.body.contains(canvas)) return;
     t += 1;
+    const elapsedSec = (performance.now() - skyStartTime) / 1000;
+    const cloudClear = reducedMotion ? 1 : Math.min(1, Math.max(0, (elapsedSec - 0.4) / 2.6));
+
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
@@ -234,40 +275,58 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
 
     // Background stars
     for (const s of stars) {
-      const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-      ctx.fillStyle = `rgba(220, 232, 255, ${alpha.toFixed(2)})`;
+      const tw = reducedMotion ? 0.8 : 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.fillStyle = `rgba(220, 232, 255, ${(tw * (0.35 + 0.65 * cloudClear)).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Tara's Bright Steady Star
+    // Tara's Bright Steady Star: Vega
     const sx = w * 0.5;
     const sy = h * 0.28;
-    const pulse = 1 + 0.08 * Math.sin(t * 0.035);
-    const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 68 * pulse);
-    glow.addColorStop(0, 'rgba(255, 248, 224, 1)');
-    glow.addColorStop(0.22, 'rgba(246, 212, 146, 0.55)');
-    glow.addColorStop(1, 'rgba(246, 212, 146, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 68 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    const vegaVis = cloudClear;
+    if (vegaVis > 0.02) {
+      const pulse = reducedMotion ? 1 : 1 + 0.08 * Math.sin(t * 0.035);
+      const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 68 * pulse);
+      glow.addColorStop(0, `rgba(255, 248, 224, ${vegaVis.toFixed(2)})`);
+      glow.addColorStop(0.22, `rgba(246, 212, 146, ${(0.55 * vegaVis).toFixed(2)})`);
+      glow.addColorStop(1, 'rgba(246, 212, 146, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 68 * pulse, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Soft cross flare
-    ctx.strokeStyle = 'rgba(255, 245, 215, 0.72)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(sx - 18 * pulse, sy);
-    ctx.lineTo(sx + 18 * pulse, sy);
-    ctx.moveTo(sx, sy - 18 * pulse);
-    ctx.lineTo(sx, sy + 18 * pulse);
-    ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 245, 215, ${(0.72 * vegaVis).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sx - 18 * pulse, sy);
+      ctx.lineTo(sx + 18 * pulse, sy);
+      ctx.moveTo(sx, sy - 18 * pulse);
+      ctx.lineTo(sx, sy + 18 * pulse);
+      ctx.stroke();
 
-    ctx.fillStyle = '#fffaf0';
-    ctx.beginPath();
-    ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = `rgba(255, 250, 240, ${vegaVis.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft clouds slowly clearing away from the center
+    if (cloudClear < 0.99) {
+      const drift = cloudClear * 240;
+      const cloudAlpha = 0.45 * (1 - cloudClear);
+      ctx.fillStyle = `rgba(18, 28, 48, ${cloudAlpha.toFixed(3)})`;
+      [
+        [w * 0.36 - drift, h * 0.26, 210, 58],
+        [w * 0.62 + drift, h * 0.31, 230, 64],
+        [w * 0.5 - drift * 0.6, h * 0.21, 180, 48]
+      ].forEach(([cx, cy, rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
 
     // Quiet horizon / rooftop silhouette
     ctx.fillStyle = '#070b14';
@@ -283,34 +342,57 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
     ctx.closePath();
     ctx.fill();
 
-    animId = requestAnimationFrame(drawSky);
+    if (!reducedMotion) {
+      animId = requestAnimationFrame(drawSky);
+    }
   };
   drawSky();
 
-  window.setTimeout(() => {
-    const l1 = document.createElement('div');
-    l1.className = 'ending-msg-line';
-    l1.textContent = 'Hey, Dhruv. Look up. :)';
-    msgEl.appendChild(l1);
-  }, 1500);
+  const timers = [];
+  const showEndCard = () => {
+    timers.forEach((id) => clearTimeout(id));
+    if (skipBtn) skipBtn.style.display = 'none';
+    finalCardEl.style.display = 'flex';
+    window.setTimeout(() => finalCardEl.classList.add('is-visible'), 40);
+  };
 
-  window.setTimeout(() => {
-    const l2 = document.createElement('div');
-    l2.className = 'ending-msg-line secondary';
-    l2.textContent = 'No worries.';
-    msgEl.appendChild(l2);
-  }, 4200);
+  timers.push(
+    window.setTimeout(() => {
+      const l1 = document.createElement('div');
+      l1.className = 'ending-msg-line';
+      l1.textContent = 'Hey, Dhruv. Look up. :)';
+      msgEl.appendChild(l1);
+    }, reducedMotion ? 300 : 2800)
+  );
 
-  window.setTimeout(() => {
-    footerEl.style.display = 'flex';
-  }, 6800);
+  timers.push(
+    window.setTimeout(() => {
+      const l2 = document.createElement('div');
+      l2.className = 'ending-msg-line secondary';
+      l2.textContent = 'No worries.';
+      msgEl.appendChild(l2);
+    }, reducedMotion ? 600 : 5200)
+  );
+
+  timers.push(
+    window.setTimeout(showEndCard, reducedMotion ? 1600 : 8600)
+  );
+
+  skipBtn?.addEventListener('click', () => {
+    SoundEngine.playClick();
+    showEndCard();
+  });
 
   root.querySelector('#end-sit-btn').addEventListener('click', () => {
-    footerEl.style.display = 'none';
+    finalCardEl.classList.remove('is-visible');
+    window.setTimeout(() => {
+      finalCardEl.style.display = 'none';
+    }, 350);
   });
 
   root.querySelector('#end-desktop-btn').addEventListener('click', () => {
-    cancelAnimationFrame(animId);
+    timers.forEach((id) => clearTimeout(id));
+    if (animId) cancelAnimationFrame(animId);
     window.removeEventListener('resize', resize);
     SoundEngine.stopTrackLoop();
     onBackToDesktop();
@@ -319,7 +401,8 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
   const menuBtn = root.querySelector('#end-menu-btn');
   if (menuBtn && onMainMenu) {
     menuBtn.addEventListener('click', () => {
-      cancelAnimationFrame(animId);
+      timers.forEach((id) => clearTimeout(id));
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
       SoundEngine.stopTrackLoop();
       onMainMenu();
@@ -329,7 +412,8 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
   const newBtn = root.querySelector('#end-new-btn');
   if (newBtn && onNewGame) {
     newBtn.addEventListener('click', () => {
-      cancelAnimationFrame(animId);
+      timers.forEach((id) => clearTimeout(id));
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
       SoundEngine.stopTrackLoop();
       onNewGame();

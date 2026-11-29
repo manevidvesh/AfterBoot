@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { TRACKS, AUDIO_FRAGMENTS_PUZZLE } from '../data/memoryDatabase.js';
+import { renderPhotoToCanvas } from '../data/photoGenerator.js';
 import { PUZZLES } from '../data/puzzleData.js';
 import { PuzzleEngine } from '../engines/PuzzleEngine.js';
 import { SoundEngine } from '../engines/SoundEngine.js';
@@ -96,17 +97,27 @@ export function renderMusicPlayer(container, winApi, {
     if (tab === 'fragments') {
       body.innerHTML = `
         <div class="puzzle-card">
-          <div><strong>Broken Autumn Tape — Reorder Fragments</strong></div>
-          <div style="font-size:12px; color:var(--ink-muted);">${PUZZLES.audio_order.hint}</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <canvas id="frag-photo-preview" width="128" height="88" class="retro-inset" style="flex-shrink:0; filter:${audioOrderSolved ? 'none' : 'grayscale(0.75) contrast(1.12)'};"></canvas>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <strong>Observatory Hill Memory — Recover Voice Tape</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">${PUZZLES.audio_order.hint}</div>
+            </div>
+          </div>
           <div class="fragment-list" id="frag-list"></div>
           <div style="display:flex; gap:8px; align-items:center;">
             <button class="retro-btn primary" id="frag-verify-btn" ${audioOrderSolved ? 'disabled' : ''}>
-              ${audioOrderSolved ? '✓ Tape Repaired' : 'Verify Sequence'}
+              ${audioOrderSolved ? '✓ Memory Restored' : 'Restore Recording'}
             </button>
             <span id="frag-msg" style="font-size:12px; color:var(--accent);"></span>
           </div>
         </div>
       `;
+
+      const prevCanvas = body.querySelector('#frag-photo-preview');
+      if (prevCanvas) {
+        renderPhotoToCanvas(prevCanvas, 'observatory_night', !audioOrderSolved);
+      }
 
       const list = body.querySelector('#frag-list');
       fragmentOrder.forEach((fid, idx) => {
@@ -146,7 +157,7 @@ export function renderMusicPlayer(container, winApi, {
           renderUI();
         } else {
           SoundEngine.playError();
-          msg.textContent = 'Not quite — listen to the flow from "red light blinking" to "Look up".';
+          msg.textContent = 'Not quite — listen from "little light is on" to "Look up... Astronomer".';
         }
       });
       return;

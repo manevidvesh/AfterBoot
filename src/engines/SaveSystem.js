@@ -6,7 +6,7 @@ import { PLAYER_START } from '../data/roomData.js';
 
 const SAVE_KEY = 'keepsake_os_tara_dhruv_v1';
 
-const DEFAULT_UNLOCKED = ['desktop', 'nothing', 'do_not_open', 'trash', 'notes_outer', 'notes_inner'];
+const DEFAULT_UNLOCKED = ['desktop', 'nothing', 'trash'];
 
 export function createInitialState(preserveAudio = null) {
   return {

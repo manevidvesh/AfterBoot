@@ -7,7 +7,7 @@ export const STAGE_DESCRIPTIONS = {
   2: 'Stage 2: The Memories — Explore her notes, photos, and chat archive.',
   3: 'Stage 3: Our Songs — Listen to OUR_SONGS and identify the untitled track.',
   4: 'Stage 4: Static & Echoes — Something hidden has surfaced on the desktop.',
-  5: 'Stage 5: Forgotten Fragments — Repair the three memory locks in FORGOTTEN.',
+  5: 'Stage 5: Forgotten Fragments — Repair the broken memory inside FORGOTTEN.',
   6: 'Stage 6: The Last Memory — Open THE_LAST_MEMORY.',
   7: 'Stage 7: The Last Recording — Listen quietly.',
   8: 'Stage 8: Look Up.'
@@ -46,7 +46,7 @@ export class StoryEngine {
       this.setStage(3, 'Folder OUR_SONGS opened.');
     }
     if (folderId === 'forgotten' && this.state.stage === 4) {
-      this.setStage(5, 'Three broken memory fragments detected inside FORGOTTEN.');
+      this.setStage(5, 'Recovered Observatory photo & broken autumn voice fragments found inside FORGOTTEN.');
     }
     if (folderId === 'last_memory' && this.state.stage < 6) {
       this.setStage(6);
@@ -74,21 +74,11 @@ export class StoryEngine {
       this.setStage(4, 'A hidden folder named FORGOTTEN just appeared on the Desktop.');
     }
 
-    if (['photo_reconstruct', 'audio_order', 'final_phrase'].includes(puzzleId)) {
-      if (this.state.stage === 4) {
-        this.setStage(5);
+    if (puzzleId === 'audio_order') {
+      if (!this.state.unlockedFolders.includes('last_memory')) {
+        this.state.unlockedFolders.push('last_memory');
       }
-      const allThreeDone = ['photo_reconstruct', 'audio_order', 'final_phrase'].every((id) =>
-        this.state.completedPuzzles.includes(id)
-      );
-      if (allThreeDone) {
-        if (!this.state.unlockedFolders.includes('last_memory')) {
-          this.state.unlockedFolders.push('last_memory');
-        }
-        this.setStage(6, 'All fragments repaired. Folder THE_LAST_MEMORY is now open.');
-      } else {
-        this.onStateChange();
-      }
+      this.setStage(6, 'Memory restored. Folder THE_LAST_MEMORY is now open.');
     }
   }
 

@@ -1,36 +1,43 @@
-# The Tara & Dhruv Project (`KeepsakeOS`)
+# AFTERBOOT — The Things We Left Behind (`KeepsakeOS`)
 
-A story-driven 2.5D bedroom exploration mystery, nostalgic romance, and retro early-2000s desktop narrative game.
+A nostalgic psychological mystery built for **Hack404**, combining a genuine HTTP 404 entry flow, a 3D bedroom exploration scene (with 2D canvas fallback), and an October 2004 desktop operating system (`KeepsakeOS v2.04`) holding the archived memories of **Dhruv** and **Tara**.
 
 ## How to Run
 
-No Node.js or build step is required.
+No Node.js build step is required.
 
 ### Option 1: Double-click on Windows
-Run `start_game.bat` — it launches `server.py` on `http://127.0.0.1:4173` (with custom HTTP 404 support) and opens the game in your browser.
+Run `start_game.bat` — it launches `server.py` on `http://127.0.0.1:4173` (with genuine HTTP 404 routing) and opens the experience in your browser.
 
 ### Option 2: Command line
 ```bash
 python server.py 4173
 ```
-Then visit `http://127.0.0.1:4173` in Chrome, Edge, or Firefox.
+Then visit `http://127.0.0.1:4173/` (Home / Entry Gate) or any missing path such as `http://127.0.0.1:4173/missing-sector-04` (genuine HTTP 404).
 
-## Controls & Gameplay Flow
+## Gameplay & Narrative Structure
 
-1. **2.5D Bedroom Exploration**:
-   - **Desktop**: `WASD` or Arrow Keys to walk, or click anywhere on the floor to move. Press `E` / `Space` (or click the prompt) to interact with objects (bed, study table, computer, chair, window, bookshelf, framed photographs, cupboard, yellow umbrella, chipped chai mug, memory box).
-   - **Mobile / Touch**: Use the on-screen D-pad + `E` button, or tap directly on the floor/objects.
-2. **Directed Command System**:
-   - Follow the persistent `COMMAND 01` → `COMMAND 16` prompt bar as it guides you from exploring Dhruv's room, discovering and booting the old 2003 computer, unlocking nostalgic memories, and experiencing increasingly unsettling directives.
-3. **KeepsakeOS Desktop & Room Link**:
-   - Use `✦ Keepsake → Step Back Into Room` anytime from the Desktop to revisit Dhruv's bedroom and notice how the environment subtly changes across story stages.
+1. **HTTP `/` & `404` Entry**:
+   - `/` returns HTTP `200` with the entry gate (`Ready to be Dhruv?`).
+   - Any unmatched top-level or nested route returns genuine HTTP `404` rendered via `404.html`, allowing players to investigate the missing memory sector inside Dhruv's old computer and always offering a persistent `HOME (/)` return link.
+2. **3D Bedroom Exploration & Boot Sequence**:
+   - Walk around Dhruv's rainy bedroom (`WASD` / Arrow keys / click-to-move, drag to look, `[E]` to interact) and power on the dusty beige CRT computer (`COMMAND 01` → `COMMAND 04`).
+   - A `KEEPSAKE BIOS v2.04` boot sequence flickers briefly with a ghostly `404 ERROR` warning before loading Dhruv's October 14, 2004 desktop.
+3. **Three Streamlined Puzzles (`COMMAND 05` → `COMMAND 14`)**:
+   - **Puzzle 1 — Unlock `TARA` (`1408`)**: Clues in `dhruv_notes.txt`, `NOTHING/small_clue.txt`, and `Recycle Bin/unsent_apology.txt`.
+   - **Explore Memories**: Warm notes (`tara_chai_rules.txt`, `rules_for_dhruv.txt`, `ticket_stub_back.txt`), curated `Photo Album`, and deterministic `Keepsake Chat` archives.
+   - **Puzzle 2 — Restore Track 04 (`Paper Lanterns`)**: Unlock `05_observatory_hill_wind.wav` and reveal `FORGOTTEN`.
+   - **Puzzle 3 — Recover Forgotten Memory**: Arrange the four autumn voice fragments alongside the Observatory Hill memory inside `FORGOTTEN` to unlock `THE_LAST_MEMORY`.
+4. **Revelation & Finale (`Look Up`)**:
+   - Read `calendar_entries.txt`, `after_october_log.txt`, `memorial_notice.txt`, and `bench_final.pic`.
+   - Listen to `TARA_LAST_RECORDING.wav`, then click `Shut Down Computer` to collapse the CRT, walk to the bedroom window in 3D, watch the clouds clear over Vega while `"Hey, Dhruv. Look up. :)"` / `"No worries."` appear, and reach the final `AFTERBOOT` end card.
 
 ## Custom 404 Route Compliance
 
-- `server.py` serves existing files only and returns an actual **HTTP `404 Not Found`** response with the custom-styled `404.html` page for all nonexistent shallow (`/missing`) and nested (`/a/b/c`) routes.
+- `server.py` serves existing files with MIME types and returns an actual **HTTP `404 Not Found`** status with `404.html` for nonexistent top-level (`/missing`) and nested (`/a/b/c`) routes.
 
-## AI & External Asset Disclosures
+## AI, Audio & Accessibility Disclosures
 
-- **No Live AI API Calls**: All archived chat matching (`ChatEngine.js`), commands (`CommandManager.js`), puzzles, and weirdness events run 100% locally using deterministic keyword/stem scoring and local state.
-- **Visual Assets**: All 2.5D room art, retro photographs, desktop icons, and starry night sky visuals are procedurally rendered on HTML5 `<canvas>` and inline SVG. No external or copyrighted image assets are used.
-- **Audio**: All chimes, ambient soundscapes, music loops, and voice-note tones are synthesized locally via Web Audio API (`SoundEngine.js`) with synchronized captions. Custom `.wav`/`.mp3` tracks can optionally be mapped via `AUDIO_ASSET_PATHS` in `src/engines/SoundEngine.js`.
+- **Deterministic Archives (No Dynamic Tara Replies)**: `ChatEngine.js` scores player search terms locally against authored `CHAT_ARCHIVES` exchanges and never generates new dialogue from Tara.
+- **Audio Muted by Default**: Sound starts muted (`muted: true`) with accessible taskbar/room toggles; original Web Audio synthesis (`SoundEngine.js`) pairs with `assets/audio/ending_star.m4a` for the window/starlight finale.
+- **Accessibility & Reduced Motion**: Keyboard controls, skip actions on the final sequences, and `prefers-reduced-motion: reduce` support are included.

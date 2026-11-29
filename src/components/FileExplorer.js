@@ -86,11 +86,7 @@ export function renderFileExplorer(container, winApi, { initialFolderId, getTree
     winApi.setTitle(`📁 ${folder.name}`);
     const children = (folder.children || []).map((cid) => tree[cid]).filter(Boolean);
 
-    if (folder.id === 'do_not_open') {
-      winApi.setStatus('0 files (1 hidden feeling)', 'I told you not to open it.');
-    } else {
-      winApi.setStatus(`${children.length} item(s)`, `Stage ${state.stage}`);
-    }
+    winApi.setStatus(`${children.length} item(s)`, `Stage ${state.stage}`);
 
     if (!children.length) {
       grid.innerHTML = `<div class="explorer-empty">${folder.emptyMessage || 'This folder is empty.'}</div>`;

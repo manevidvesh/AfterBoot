@@ -79,34 +79,26 @@ export const COMMAND_SEQUENCE = [
     weird: false
   },
 
-  // Evolving Unusual & Psychological Horror Commands (Stages 4-6)
+  // Evolving Unusual & Memory Recovery Commands (Stages 4-6)
   {
     id: 'cmd_open_forgotten',
     number: 'COMMAND 10',
-    text: 'Open the folder you just ignored. That file wasn\'t there before.',
-    hint: 'A new folder named FORGOTTEN appeared on the desktop.',
-    phase: 'desktop',
-    weird: true
-  },
-  {
-    id: 'cmd_look_photo_again',
-    number: 'COMMAND 11',
-    text: 'Look at the photograph again. Dhruv, don\'t look away.',
-    hint: 'Open corrupted_photo.puzzle inside FORGOTTEN (or check Photo Album) and piece the Observatory sky back together.',
+    text: 'Open the folder you just found. That wasn\'t there before.',
+    hint: 'A hidden folder named FORGOTTEN appeared on the desktop.',
     phase: 'desktop',
     weird: true
   },
   {
     id: 'cmd_repair_fragments',
-    number: 'COMMAND 12',
-    text: "Don't close that window. Put everything back in order.",
-    hint: 'Finish repairing broken_tape.puzzle and unlock_last_memory.key inside FORGOTTEN.',
+    number: 'COMMAND 11',
+    text: 'Put the fragmented voice recording back in order.',
+    hint: 'Open broken_tape.puzzle inside FORGOTTEN and arrange the 4 voice fragments.',
     phase: 'desktop',
     weird: true
   },
   {
     id: 'cmd_open_last_memory',
-    number: 'COMMAND 13',
+    number: 'COMMAND 12',
     text: 'Open THE_LAST_MEMORY.',
     hint: 'Open THE_LAST_MEMORY on the desktop.',
     phase: 'desktop',
@@ -114,15 +106,15 @@ export const COMMAND_SEQUENCE = [
   },
   {
     id: 'cmd_read_reveal',
-    number: 'COMMAND 14',
+    number: 'COMMAND 13',
     text: 'Read what you left behind.',
-    hint: 'Open calendar_entries.txt or after_october_log.txt inside THE_LAST_MEMORY.',
+    hint: 'Open calendar_entries.txt, memorial_notice.txt, or after_october_log.txt inside THE_LAST_MEMORY.',
     phase: 'desktop',
     weird: false
   },
   {
     id: 'cmd_listen_final',
-    number: 'COMMAND 15',
+    number: 'COMMAND 14',
     text: 'Listen to TARA_LAST_RECORDING.wav.',
     hint: 'Open TARA_LAST_RECORDING.wav inside THE_LAST_MEMORY.',
     phase: 'desktop',
@@ -201,18 +193,14 @@ export class CommandManager {
     if (this.state.stage >= 3 || this.state.musicPlayedOnce) completed.add('cmd_check_music');
     if (this.state.completedPuzzles.includes('song_id')) completed.add('cmd_identify_song');
     if (this.state.stage >= 5 || this.state.forgottenOpened) completed.add('cmd_open_forgotten');
-    if (this.state.completedPuzzles.includes('photo_reconstruct')) completed.add('cmd_look_photo_again');
-    if (
-      this.state.completedPuzzles.includes('audio_order') &&
-      this.state.completedPuzzles.includes('final_phrase') &&
-      this.state.completedPuzzles.includes('photo_reconstruct')
-    ) {
+    if (this.state.completedPuzzles.includes('audio_order')) {
       completed.add('cmd_repair_fragments');
     }
     if (this.state.lastMemoryOpened) completed.add('cmd_open_last_memory');
     if (
       this.state.viewedMemories.includes('doc_calendar_entries') ||
-      this.state.viewedMemories.includes('doc_unfinished_chat_export')
+      this.state.viewedMemories.includes('doc_unfinished_chat_export') ||
+      this.state.viewedMemories.includes('doc_memorial_notice')
     ) {
       completed.add('cmd_read_reveal');
     }

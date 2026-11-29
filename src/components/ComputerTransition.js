@@ -34,7 +34,6 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
   const lines = [
     { text: 'KEEPSAKE BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
     { text: 'NOTICE: DRIVE WAS ALREADY SPINNING BEFORE POWER ON.', cls: 'boot-line-weird' },
-    { text: 'WARNING: SOMEONE IS ALREADY LOGGED IN (TARA — 04:11 AM).', cls: 'boot-line-alert' },
     { text: 'SYSTEM DATE: 2026-11-30 -> REWINDING TO OCT 14, 2004', cls: 'boot-line-weird' },
     { text: 'WARNING: 498 MB OCCUPIED BY UNFINISHED MEMORIES.', cls: 'boot-line-alert' },
     { text: 'LOADING DESKTOP PROFILE: DHRUV...', cls: '' }
@@ -58,11 +57,11 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
   }, ghostStart);
 
   window.setTimeout(() => {
-    if (subEl) subEl.textContent = "DON'T TURN IT OFF.";
+    if (subEl) subEl.textContent = 'REQUESTED MEMORY COULD NOT BE FOUND';
   }, ghostStart + 650);
 
   window.setTimeout(() => {
-    if (subEl) subEl.textContent = 'MEMORY SECTOR NOT FOUND';
+    if (subEl) subEl.textContent = 'RECOVERING ARCHIVED SESSION — OCT 14, 2004';
     ghost404El.classList.add('is-fading');
   }, ghostStart + 1350);
 

@@ -16,8 +16,6 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
         'tara',
         'our_songs',
         'nothing',
-        'do_not_open',
-        'notes_outer',
         'trash',
         'doc_dhruv_notes',
         'app_chat',
@@ -25,8 +23,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
         'app_photos',
         'app_timeline',
         ...(forgottenVisible ? ['forgotten'] : []),
-        ...(lastMemoryVisible ? ['last_memory'] : []),
-        ...(weirdFlags.phantomFolderVisible ? ['phantom_remember'] : [])
+        ...(lastMemoryVisible ? ['last_memory'] : [])
       ]
     },
 
@@ -158,35 +155,6 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
     },
     doc_sticky_tara: { id: 'doc_sticky_tara', name: 'small_clue.txt', kind: 'doc', docId: 'sticky_from_tara', icon: 'note' },
 
-    do_not_open: {
-      id: 'do_not_open',
-      name: 'DO_NOT_OPEN',
-      kind: 'folder',
-      parent: 'desktop',
-      icon: 'folder_warn',
-      emptyMessage: 'This folder is completely empty. (Status bar says: "I told you not to open it.")',
-      children: []
-    },
-
-    // Folder inside a folder with the EXACT same name
-    notes_outer: {
-      id: 'notes_outer',
-      name: 'Notes',
-      kind: 'folder',
-      parent: 'desktop',
-      icon: 'folder',
-      children: ['notes_inner']
-    },
-    notes_inner: {
-      id: 'notes_inner',
-      name: 'Notes',
-      kind: 'folder',
-      parent: 'notes_outer',
-      icon: 'folder',
-      children: ['doc_recursive']
-    },
-    doc_recursive: { id: 'doc_recursive', name: 'stop_digging.txt', kind: 'doc', docId: 'recursive_note', icon: 'note' },
-
     trash: {
       id: 'trash',
       name: 'Recycle Bin',
@@ -197,18 +165,6 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
     },
     doc_unsent: { id: 'doc_unsent', name: 'unsent_apology.txt', kind: 'doc', docId: 'unsent_draft', icon: 'note' },
 
-    // Phantom Folder
-    phantom_remember: {
-      id: 'phantom_remember',
-      name: 'REMEMBER_ME',
-      kind: 'folder',
-      parent: 'desktop',
-      icon: 'folder_warn',
-      phantom: true,
-      emptyMessage: 'It vanished right as you blinked.',
-      children: []
-    },
-
     // Stage 4/5 Hidden Folder: FORGOTTEN
     forgotten: {
       id: 'forgotten',
@@ -216,12 +172,12 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       kind: 'folder',
       parent: 'desktop',
       icon: 'folder_warn',
-      children: ['puz_photo_tile', 'puz_audio_frag', 'puz_final_phrase', 'doc_hidden_prompt']
+      children: ['pic_observatory_night', 'puz_audio_frag']
     },
-    puz_photo_tile: {
-      id: 'puz_photo_tile',
-      name: state.completedPuzzles.includes('photo_reconstruct') ? 'observatory_night.pic' : 'corrupted_photo.puzzle',
-      kind: state.completedPuzzles.includes('photo_reconstruct') ? 'photo' : 'puzzle_photo',
+    pic_observatory_night: {
+      id: 'pic_observatory_night',
+      name: state.completedPuzzles.includes('audio_order') ? 'observatory_night.pic' : 'observatory_corrupted.pic',
+      kind: 'photo',
       photoId: 'observatory_night',
       icon: 'photo'
     },
@@ -231,19 +187,6 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       kind: 'puzzle_audio',
       icon: 'audio_weird'
     },
-    puz_final_phrase: {
-      id: 'puz_final_phrase',
-      name: 'unlock_last_memory.key',
-      kind: 'puzzle_phrase',
-      icon: 'key'
-    },
-    doc_hidden_prompt: {
-      id: 'doc_hidden_prompt',
-      name: 'locked_journal.enc',
-      kind: 'doc',
-      docId: 'hidden_archive_prompt',
-      icon: 'note'
-    },
 
     // Stage 6 Reveal Folder: THE_LAST_MEMORY
     last_memory: {
@@ -252,10 +195,11 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       kind: 'folder',
       parent: 'desktop',
       icon: 'folder_star',
-      children: ['doc_calendar', 'doc_after_october', 'pic_empty_bench', 'trk_last_recording']
+      children: ['doc_calendar', 'doc_after_october', 'doc_memorial', 'pic_empty_bench', 'trk_last_recording']
     },
     doc_calendar: { id: 'doc_calendar', name: 'calendar_entries.txt', kind: 'doc', docId: 'calendar_entries', icon: 'note' },
     doc_after_october: { id: 'doc_after_october', name: 'after_october_log.txt', kind: 'doc', docId: 'unfinished_chat_export', icon: 'note' },
+    doc_memorial: { id: 'doc_memorial', name: 'memorial_notice.txt', kind: 'doc', docId: 'memorial_notice', icon: 'note' },
     pic_empty_bench: { id: 'pic_empty_bench', name: 'bench_final.pic', kind: 'photo', photoId: 'empty_bench', icon: 'photo' },
     trk_last_recording: { id: 'trk_last_recording', name: 'TARA_LAST_RECORDING.wav', kind: 'final_recording', icon: 'audio_star' }
   };
