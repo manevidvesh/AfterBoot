@@ -5,9 +5,11 @@
 import { SoundEngine } from '../engines/SoundEngine.js';
 
 const SUGGESTION_CHIPS = [
-  'Did you make chai?',
+  'Did you eat?',
   'I had a terrible day',
-  'Remember the umbrella?',
+  'I miss you',
+  'Remember that day?',
+  'Tell me a joke',
   'Look at the stars'
 ];
 

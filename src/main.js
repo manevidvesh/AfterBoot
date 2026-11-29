@@ -27,9 +27,11 @@ import { renderMusicPlayer } from './components/MusicPlayer.js';
 import { renderPhotoViewer } from './components/PhotoViewer.js';
 import {
   renderMemoryTimeline,
+  renderFinalPhrasePuzzle,
   renderSettingsWindow
 } from './components/SystemTools.js';
 import {
+  mountWalkToWindowCutscene,
   mountLastRecording,
   mountNightSkyScene
 } from './components/EndingSequence.js';
@@ -191,7 +193,7 @@ function openMusicWindow(initialTrackId = null, openAudioPuzzle = false) {
   });
 }
 
-function openPhotoWindow(initialPhotoId = 'yellow_umbrella') {
+function openPhotoWindow(initialPhotoId = 'yellow_umbrella', openPuzzle = false) {
   winMgr.openWindow({
     id: 'app_photos',
     title: '🖼 Photo Album',
@@ -200,6 +202,7 @@ function openPhotoWindow(initialPhotoId = 'yellow_umbrella') {
     render: (body, winApi) =>
       renderPhotoViewer(body, winApi, {
         initialPhotoId,
+        openPuzzle,
         getState: () => state,
         onRegisterBlink: (fn) => {
           photoBlinkHook = fn;
@@ -207,6 +210,13 @@ function openPhotoWindow(initialPhotoId = 'yellow_umbrella') {
         onViewedPhoto: (memId) => {
           storyEngine.markViewedMemory(memId);
           commandManager.syncWithStoryState();
+          persist();
+        },
+        onSolvedPhotoPuzzle: () => {
+          storyEngine.onPuzzleSolved('photo_reconstruct');
+          commandManager.syncWithStoryState();
+          desktop.render();
+          notifyFsChanged();
           persist();
         }
       })
@@ -220,6 +230,26 @@ function openTimelineWindow() {
     width: 450,
     height: 350,
     render: (body, winApi) => renderMemoryTimeline(body, winApi, { getState: () => state })
+  });
+}
+
+function openFinalPhraseWindow() {
+  winMgr.openWindow({
+    id: 'puz_final_phrase',
+    title: '🔑 unlock_last_memory.key',
+    width: 440,
+    height: 270,
+    render: (body, winApi) =>
+      renderFinalPhrasePuzzle(body, winApi, {
+        getState: () => state,
+        onSolvedPhrase: () => {
+          storyEngine.onPuzzleSolved('final_phrase');
+          commandManager.syncWithStoryState();
+          desktop.render();
+          notifyFsChanged();
+          persist();
+        }
+      })
   });
 }
 
@@ -293,34 +323,48 @@ function launchLastRecordingStage7() {
   document.body.setAttribute('data-stage', '7');
   persist();
 
-  mountLastRecording(rootEl, {
-    onBackToDesktop: () => {
-      if (state.stage >= 7) state.stage = 6;
-      document.body.setAttribute('data-stage', String(state.stage));
-      glitchEngine.setIntensityForStage(state.stage);
-      persist();
-      mountDesktopEnvironment();
-    },
-    onShutdownToEnding: () => {
-      state.endingReached = true;
-      state.stage = 8;
-      document.body.setAttribute('data-stage', '8');
-      glitchEngine.setIntensity(0);
-      persist();
-    },
-    onMainMenu: returnToMainMenu,
-    onNewGame: resetEntireGame
+  mountWalkToWindowCutscene(rootEl, {
+    onComplete: () => {
+      mountLastRecording(rootEl, {
+        onBackToDesktop: () => {
+          if (state.stage >= 7) state.stage = 6;
+          document.body.setAttribute('data-stage', String(state.stage));
+          glitchEngine.setIntensityForStage(state.stage);
+          persist();
+          mountDesktopEnvironment();
+        },
+        onShutdownToEnding: () => {
+          state.endingReached = true;
+          state.stage = 8;
+          document.body.setAttribute('data-stage', '8');
+          glitchEngine.setIntensity(0);
+          persist();
+        },
+        onMainMenu: returnToMainMenu,
+        onNewGame: resetEntireGame
+      });
+    }
   });
 }
 
 function activateNode(node) {
   if (!node) return;
   if (node.kind === 'folder') {
+    if (node.phantom) {
+      weirdFlags.phantomFolderVisible = false;
+      desktop.render();
+      notifications.push({
+        title: 'Folder Missing',
+        message: 'REMEMBER_ME disappeared the moment you opened it.',
+        weird: true
+      });
+      return;
+    }
     openExplorerWindow(node.id);
   } else if (node.kind === 'doc') {
     openDocumentWindow(node.docId, node.name);
   } else if (node.kind === 'photo') {
-    openPhotoWindow(node.photoId);
+    openPhotoWindow(node.photoId, false);
   } else if (node.kind === 'audio') {
     openMusicWindow(node.trackId, false);
   } else if (node.kind === 'ghost_audio') {
@@ -329,8 +373,12 @@ function activateNode(node) {
       message: 'TARA_LAST_RECORDING.wav is waiting until you remember everything first.',
       weird: true
     });
+  } else if (node.kind === 'puzzle_photo') {
+    openPhotoWindow('observatory_night', true);
   } else if (node.kind === 'puzzle_audio') {
     openMusicWindow(null, true);
+  } else if (node.kind === 'puzzle_phrase') {
+    openFinalPhraseWindow();
   } else if (node.kind === 'final_recording') {
     launchLastRecordingStage7();
   } else if (node.kind === 'app') {
@@ -419,6 +467,20 @@ function handleWeirdnessEvent(ev) {
       glitchEngine.triggerMicroGlitch({ rgb: true, bands: true, staticBurst: true, tear: true, duration: 260 });
       winMgr.flickerActiveWindow();
       break;
+    case 'ghost_whisper': {
+      SoundEngine.playError();
+      flashGlitch('glitch-tear', 300);
+      const ov = document.createElement('div');
+      ov.className = 'desktop-ghost-whisper';
+      ov.textContent = ev.line || 'I NEVER LOGGED OUT.';
+      document.body.appendChild(ov);
+      window.setTimeout(() => ov.classList.add('is-visible'), 20);
+      window.setTimeout(() => {
+        ov.classList.remove('is-visible');
+        window.setTimeout(() => ov.remove(), 450);
+      }, 1150);
+      break;
+    }
   }
   persist();
 }
