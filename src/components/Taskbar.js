@@ -21,7 +21,7 @@ export class Taskbar {
 
     this.rootEl.innerHTML = `
       <div class="taskbar" id="taskbar-bar">
-        <button class="retro-btn start-btn" id="start-btn">✦ AfterBooth</button>
+        <button class="retro-btn start-btn" id="start-btn">✦ AfterBoot</button>
         <div class="taskbar-divider"></div>
         <div class="taskbar-tasks" id="taskbar-tasks"></div>
         <div class="taskbar-tray retro-inset">
@@ -72,9 +72,9 @@ export class Taskbar {
     menu.id = 'start-menu-popup';
     menu.className = 'start-menu retro-panel';
     menu.innerHTML = `
-      <div class="start-menu-sidebar">AFTERBOOTH OS 2.04</div>
+      <div class="start-menu-sidebar">AFTERBOOT OS 2.04</div>
       <div class="start-menu-items">
-        <button class="start-menu-item" data-act="chat">💬 AfterBooth Chat Archive</button>
+        <button class="start-menu-item" data-act="chat">💬 AfterBoot Chat Archive</button>
         <button class="start-menu-item" data-act="music">🎵 OUR_SONGS Tape Player</button>
         <button class="start-menu-item" data-act="photos">🖼 Photo Album</button>
         <button class="start-menu-item" data-act="games">🕹 Classic Games</button>

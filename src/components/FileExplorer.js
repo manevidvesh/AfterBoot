@@ -152,11 +152,11 @@ export function renderFileExplorer(container, winApi, { initialFolderId, getTree
 
   // Keep current subfolder intact when file system mutates dynamically
   const onFsChanged = () => renderView();
-  window.addEventListener('afterbooth:fs-changed', onFsChanged);
+  window.addEventListener('afterboot:fs-changed', onFsChanged);
 
   renderView();
 
   return () => {
-    window.removeEventListener('afterbooth:fs-changed', onFsChanged);
+    window.removeEventListener('afterboot:fs-changed', onFsChanged);
   };
 }

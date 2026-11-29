@@ -1,5 +1,5 @@
 // ============================================================================
-// Main Application Orchestrator: The Tara & Dhruv Project (AfterBoothOS)
+// Main Application Orchestrator: The Tara & Dhruv Project (AfterBootOS)
 // ============================================================================
 
 import { SaveSystem } from './engines/SaveSystem.js';
@@ -101,7 +101,7 @@ function openDocumentWindow(docId, fileNameOverride) {
 }
 
 function notifyFsChanged() {
-  window.dispatchEvent(new CustomEvent('afterbooth:fs-changed'));
+  window.dispatchEvent(new CustomEvent('afterboot:fs-changed'));
 }
 
 function openExplorerWindow(folderId = 'desktop') {
@@ -149,7 +149,7 @@ function openExplorerWindow(folderId = 'desktop') {
 function openChatWindow() {
   winMgr.openWindow({
     id: 'app_chat',
-    title: '💬 AfterBooth Chat',
+    title: '💬 AfterBoot Chat',
     width: 520,
     height: 440,
     render: (body, winApi) =>
@@ -665,7 +665,7 @@ function mountDesktopEnvironment() {
   if (state.stage === 1) {
     window.setTimeout(() => {
       notifications.push({
-        title: 'AfterBoothOS Login',
+        title: 'AfterBootOS Login',
         message: 'Welcome back, Dhruv. Last session: 8,081 days ago.',
         weird: true
       });

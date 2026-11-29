@@ -52,7 +52,7 @@ export class WindowManager {
       <div class="window-body"></div>
       <div class="window-statusbar">
         <span class="win-status-left">Ready</span>
-        <span class="win-status-right">AfterBoothOS</span>
+        <span class="win-status-right">AfterBootOS</span>
       </div>
     `;
 

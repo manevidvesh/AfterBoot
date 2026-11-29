@@ -141,7 +141,7 @@ export function renderFinalPhrasePuzzle(container, winApi, { getState, onSolvedP
 export function renderSettingsWindow(container, winApi, { getState, onVolumeChange, onToggleMute, onResetGame }) {
   const s = getState();
   winApi.setTitle('⚙ System & Save Settings');
-  winApi.setStatus('AfterBoothOS 2.04', 'Local Save Active');
+  winApi.setStatus('AfterBootOS 2.04', 'Local Save Active');
 
   container.innerHTML = `
     <div class="puzzle-card">

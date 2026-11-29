@@ -32,7 +32,7 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
   const ghost404El = document.getElementById('ghost-404-overlay');
 
   const lines = [
-    { text: 'AFTERBOOTH BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
+    { text: 'AFTERBOOT BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
     { text: 'NOTICE: DRIVE WAS ALREADY SPINNING BEFORE POWER ON.', cls: 'boot-line-weird' },
     { text: 'WARNING: SOMEONE IS ALREADY LOGGED IN (TARA — 04:11 AM).', cls: 'boot-line-alert' },
     { text: 'SYSTEM DATE: 2026-11-30 -> REWINDING TO OCT 14, 2004', cls: 'boot-line-weird' },

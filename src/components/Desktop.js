@@ -58,7 +58,7 @@ export class Desktop {
     // Contextual Sticky Note text evolves quietly with stage
     const stickyNotes = {
       1: 'Forgot Tara\'s folder PIN again. Check the NOTHING folder or dhruv_notes.txt.',
-      2: 'Her notes and photos are still right where she left them. Try AfterBooth Chat too.',
+      2: 'Her notes and photos are still right where she left them. Try AfterBoot Chat too.',
       3: 'There is an untitled track inside OUR_SONGS. Sounds familiar.',
       4: 'A folder called FORGOTTEN wasn\'t there five minutes ago.',
       5: 'Two broken locks inside FORGOTTEN. Repair them to open the last folder.',

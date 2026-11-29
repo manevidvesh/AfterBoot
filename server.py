@@ -1,4 +1,4 @@
-"""Custom HTTP server for AfterBooth (The Tara & Dhruv Project).
+"""Custom HTTP server for AfterBoot (The Tara & Dhruv Project).
 
 Serves existing static project files with proper MIME types and returns an
 actual HTTP 404 status with the custom 404.html page for all nonexistent
@@ -21,7 +21,7 @@ mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("text/html", ".html")
 
 
-class AfterBoothHandler(http.server.SimpleHTTPRequestHandler):
+class AfterBootHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT_DIR, **kwargs)
 
@@ -77,7 +77,7 @@ class AfterBoothHandler(http.server.SimpleHTTPRequestHandler):
         super().do_HEAD()
 
     def log_message(self, format_str, *args):
-        sys.stderr.write(f"[AfterBoothServer] {self.address_string()} - {format_str % args}\n")
+        sys.stderr.write(f"[AfterBootServer] {self.address_string()} - {format_str % args}\n")
 
 
 class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
@@ -86,8 +86,8 @@ class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    with ReusableTCPServer(("127.0.0.1", port), AfterBoothHandler) as httpd:
-        print(f"AfterBoothOS server running at http://127.0.0.1:{port}")
+    with ReusableTCPServer(("127.0.0.1", port), AfterBootHandler) as httpd:
+        print(f"AfterBootOS server running at http://127.0.0.1:{port}")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

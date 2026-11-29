@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AfterBooth // Terminal Node 00</title>
+  <title>AfterBoot // The Old Computer</title>
   <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/windows.css" />
   <link rel="stylesheet" href="/src/styles/intro.css" />
   <link rel="stylesheet" href="/src/styles/glitch.css" />
 </head>
@@ -14,34 +15,55 @@
       <div class="intro-crt-glow"></div>
 
       <div class="intro-topbar">
-        <span>AFTERBOOTH_TERMINAL // NODE 00</span>
-        <span class="intro-mute-btn" style="cursor:default;">HTTP 200 — ONLINE</span>
+        <span>AFTERBOOT_TERMINAL // NODE 00</span>
+        <span class="intro-pill">HTTP 200 — ONLINE</span>
       </div>
 
       <main class="intro-center">
-        <div class="intro-terminal-lines" style="min-height:auto; gap:8px;">
-          <div class="intro-line visible">
-            STATUS: 200 OK — NOTHING IS MISSING HERE.
+        <section class="intro-window retro-panel" aria-labelledby="home-title">
+          <div class="window-titlebar">
+            <div class="window-title-left">
+              <span>💻</span>
+              <span class="window-title-text">AfterBoot — The Old Computer (Oct 2004)</span>
+            </div>
+            <div class="window-controls" aria-hidden="true">
+              <span class="retro-btn win-ctrl-btn">_</span>
+              <span class="retro-btn win-ctrl-btn">×</span>
+            </div>
           </div>
-          <div class="intro-line visible dimmed" style="font-size:12.5px;">
-            Some memories were left behind on routes that no longer exist.
-          </div>
-        </div>
 
-        <div class="intro-title-wrap visible" style="margin-top:8px; gap:18px;">
-          <h1 class="intro-main-title">AFTERBOOTH // 2004</h1>
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-            <a href="/missing-sector-04" class="intro-enter-btn" style="text-decoration:none;">
-              [ /missing-sector-04 ]
-            </a>
-            <a href="/archive/2004/lost-memory" class="intro-enter-btn" style="text-decoration:none;">
-              [ /archive/2004/lost-memory ]
-            </a>
+          <div class="intro-window-body">
+            <div class="intro-eyebrow">ARCHIVE NODE 00 // STATUS: 200 OK</div>
+            <h1 class="intro-window-title" id="home-title">The Old Computer</h1>
+
+            <div class="intro-story-box retro-inset">
+              <p>
+                For years, Dhruv kept his dusty 2004 desktop unplugged in the corner of his bedroom—too heavy with old memories to open, too personal to throw away.
+              </p>
+              <p>
+                Somewhere inside its locked folders, scratched demos, and missing web routes wait the photos, notes, and quiet moments Tara left behind.
+              </p>
+            </div>
+
+            <div class="intro-prompt-caption">
+              Follow a missing route to step into Dhruv&apos;s room and power it on:
+            </div>
+
+            <div class="intro-btn-row">
+              <a href="/missing-sector-04" class="retro-btn primary intro-action-btn">
+                [ /missing-sector-04 ]
+              </a>
+              <a href="/archive/2004/lost-memory" class="retro-btn intro-action-btn">
+                [ /archive/2004/lost-memory ]
+              </a>
+            </div>
           </div>
-          <div class="intro-sub-note">
-            Visit any missing route to step into Dhruv&apos;s room.
+
+          <div class="window-statusbar">
+            <span class="win-status-left">Warm amber standby light glowing...</span>
+            <span class="win-status-right">AfterBootOS</span>
           </div>
-        </div>
+        </section>
       </main>
     </div>
     <div id="crt-scanlines" aria-hidden="true"></div>

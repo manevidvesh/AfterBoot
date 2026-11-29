@@ -4,7 +4,7 @@
 
 import { PLAYER_START } from '../data/roomData.js';
 
-const SAVE_KEY = 'afterbooth_os_tara_dhruv_v1';
+const SAVE_KEY = 'afterboot_os_tara_dhruv_v1';
 
 const DEFAULT_UNLOCKED = ['desktop', 'nothing', 'do_not_open', 'trash', 'notes_outer', 'notes_inner', 'games'];
 
@@ -36,7 +36,7 @@ export function createInitialState(preserveAudio = null) {
     chatHistory: [
       {
         kind: 'system',
-        text: 'AfterBooth Chat Archive v1.9 loaded. Type anything below to search old messages with Tara.'
+        text: 'AfterBoot Chat Archive v1.9 loaded. Type anything below to search old messages with Tara.'
       }
     ],
     volume: preserveAudio && typeof preserveAudio.volume === 'number' ? preserveAudio.volume : 0.55,

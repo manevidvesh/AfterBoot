@@ -1,4 +1,4 @@
-# The Tara & Dhruv Project (`AfterBoothOS`)
+# The Tara & Dhruv Project (`AfterBootOS`)
 
 A story-driven 2.5D bedroom exploration mystery, nostalgic romance, and retro early-2000s desktop narrative game.
 
@@ -22,8 +22,8 @@ Then visit `http://127.0.0.1:4173` in Chrome, Edge, or Firefox.
    - **Mobile / Touch**: Use the on-screen D-pad + `E` button, or tap directly on the floor/objects.
 2. **Directed Command System**:
    - Follow the persistent `OBJECTIVE 01` → `OBJECTIVE 12` prompt bar as it guides you from turning on Dhruv's old computer, unlocking nostalgic memories, reading letters & notes, and uncovering what happened inside `FORGOTTEN` and `THE_LAST_MEMORY`. Use the on-screen Hint buttons whenever you want a clue.
-3. **AfterBoothOS Desktop, Games & Room Link**:
-   - Use `✦ AfterBooth → Step Back Into Room` anytime from the Desktop to revisit Dhruv's bedroom, or open the `Games` folder for internet classics (`minesweeper.exe`, `snake.exe`, `brick_breaker.exe`).
+3. **AfterBootOS Desktop, Games & Room Link**:
+   - Use `✦ AfterBoot → Step Back Into Room` anytime from the Desktop to revisit Dhruv's bedroom, or open the `Games` folder for internet classics (`minesweeper.exe`, `snake.exe`, `brick_breaker.exe`).
 
 ## Custom 404 Route Compliance
 

@@ -41,7 +41,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
     },
     app_chat: {
       id: 'app_chat',
-      name: 'AfterBooth Chat',
+      name: 'AfterBoot Chat',
       kind: 'app',
       appId: 'chat',
       icon: 'chat'

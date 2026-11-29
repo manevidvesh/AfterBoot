@@ -34,7 +34,7 @@ export const COMMAND_SEQUENCE = [
     id: 'cmd_open_chat',
     number: 'COMMAND 04',
     text: "Maybe there's something in the old chats.",
-    hint: 'Open AfterBooth Chat and type anything to search saved conversations with Tara.',
+    hint: 'Open AfterBoot Chat and type anything to search saved conversations with Tara.',
     phase: 'desktop',
     weird: false
   },
@@ -76,7 +76,7 @@ export const COMMAND_SEQUENCE = [
     id: 'cmd_unlock_final_key',
     number: 'COMMAND 09',
     text: "Don't close that window. Unlock the final memory key.",
-    hint: "Open unlock_last_memory.key inside FORGOTTEN (check rules_for_dhruv.txt or AfterBooth Chat for Tara's nickname for you).",
+    hint: "Open unlock_last_memory.key inside FORGOTTEN (check rules_for_dhruv.txt or AfterBoot Chat for Tara's nickname for you).",
     phase: 'desktop',
     weird: true
   },

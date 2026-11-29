@@ -1,5 +1,5 @@
 // ============================================================================
-// AfterBooth Chat Archive Application (Arbitrary Input -> Archived Conversations)
+// AfterBoot Chat Archive Application (Arbitrary Input -> Archived Conversations)
 // ============================================================================
 
 import { SoundEngine } from '../engines/SoundEngine.js';
@@ -17,7 +17,7 @@ export function renderChatApp(container, winApi, { chatEngine, getState, onChatU
   const state = getState();
   const taraUnlocked = state.unlockedFolders.includes('tara') || state.stage >= 2;
 
-  winApi.setTitle('💬 AfterBooth Chat (Archived Memory Log)');
+  winApi.setTitle('💬 AfterBoot Chat (Archived Memory Log)');
   winApi.setStatus(
     taraUnlocked ? 'Archive: FULL INDEX (2004)' : 'Archive: PARTIAL INDEX (Unlock TARA for full logs)',
     `Stage ${state.stage}`

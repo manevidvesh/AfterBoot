@@ -1,11 +1,11 @@
 // ============================================================================
-// Opening Screen: "READY TO BE DHRUV?"
+// Opening Screen: "READY TO BE DHRUV?" (Matches AfterBootOS Desktop Aesthetic)
 // ============================================================================
 
 import { SoundEngine } from '../engines/SoundEngine.js';
 
 export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine, onToggleMute, onEnterRoom, onContinue }) {
-  glitchEngine.setIntensity(0.18);
+  glitchEngine.setIntensity(0.14);
   glitchEngine.startAmbient();
 
   rootEl.innerHTML = `
@@ -13,21 +13,47 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
       <div class="intro-crt-glow"></div>
 
       <div class="intro-topbar">
-        <span>AFTERBOOTH_TERMINAL // MEM_SECTOR 00</span>
+        <span>AFTERBOOT_TERMINAL // MEM_SECTOR 00</span>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button class="intro-mute-btn" id="intro-mute-btn">${state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON'}</button>
-          <a href="/" class="intro-mute-btn" style="text-decoration:none;">HOME (/)</a>
+          <button class="retro-btn intro-topbar-btn" id="intro-mute-btn">${state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON'}</button>
+          <a href="/" class="retro-btn intro-topbar-btn" style="text-decoration:none;">HOME (/)</a>
         </div>
       </div>
 
       <main class="intro-center">
-        <div class="intro-title-wrap visible" id="intro-title-wrap" style="margin-top:0; gap:18px;">
-          <h1 class="intro-main-title" id="intro-main-title">READY TO BE DHRUV?</h1>
-          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-            <button class="intro-enter-btn" id="intro-enter-btn">[ ENTER THE ROOM ]</button>
-            ${hasSave && onContinue ? '<button class="intro-enter-btn" id="intro-continue-btn">[ CONTINUE ]</button>' : ''}
+        <section class="intro-window retro-panel" aria-labelledby="intro-main-title">
+          <div class="window-titlebar">
+            <div class="window-title-left">
+              <span>🖥️</span>
+              <span class="window-title-text">AfterBootOS — Memory Recovery</span>
+            </div>
+            <div class="window-controls" aria-hidden="true">
+              <span class="retro-btn win-ctrl-btn">_</span>
+              <span class="retro-btn win-ctrl-btn">×</span>
+            </div>
           </div>
-        </div>
+
+          <div class="intro-window-body">
+            <div class="intro-eyebrow">OCT 14, 2004 // UNOPENED SESSION DETECTED</div>
+            <h1 class="intro-window-title" id="intro-main-title">READY TO BE DHRUV?</h1>
+
+            <div class="intro-story-box retro-inset">
+              <p>
+                Rain streaks against the bedroom window. Across the floor, the old computer on the study table is already humming softly in the dark.
+              </p>
+            </div>
+
+            <div class="intro-btn-row">
+              <button class="retro-btn primary intro-action-btn" id="intro-enter-btn">[ ENTER THE ROOM ]</button>
+              ${hasSave && onContinue ? '<button class="retro-btn intro-action-btn" id="intro-continue-btn">[ CONTINUE ]</button>' : ''}
+            </div>
+          </div>
+
+          <div class="window-statusbar">
+            <span class="win-status-left">Route missing — bedroom memory active</span>
+            <span class="win-status-right">AfterBootOS</span>
+          </div>
+        </section>
       </main>
     </div>
   `;
@@ -65,16 +91,20 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
     stageEl.classList.add('exiting');
     window.setTimeout(() => {
       onEnterRoom();
-    }, 450);
+    }, 650);
   });
 
   if (continueBtn && onContinue) {
     continueBtn.addEventListener('click', () => {
       if (entered) return;
       entered = true;
+      continueBtn.disabled = true;
       SoundEngine.init();
       SoundEngine.playClick();
-      onContinue();
+      stageEl.classList.add('exiting');
+      window.setTimeout(() => {
+        onContinue();
+      }, 450);
     });
   }
 }
