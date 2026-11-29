@@ -36,7 +36,6 @@ import {
   renderBrickBreaker
 } from './components/ClassicGames.js';
 import {
-  mountWalkToWindowCutscene,
   mountLastRecording,
   mountNightSkyScene
 } from './components/EndingSequence.js';
@@ -348,26 +347,27 @@ function launchLastRecordingStage7() {
   document.body.setAttribute('data-stage', '7');
   persist();
 
-  mountWalkToWindowCutscene(rootEl, {
-    onComplete: () => {
-      mountLastRecording(rootEl, {
-        onBackToDesktop: () => {
-          if (state.stage >= 7) state.stage = 6;
-          document.body.setAttribute('data-stage', String(state.stage));
-          glitchEngine.setIntensityForStage(state.stage);
-          persist();
-          mountDesktopEnvironment();
-        },
-        onShutdownToEnding: () => {
-          state.endingReached = true;
-          state.stage = 8;
-          document.body.setAttribute('data-stage', '8');
-          glitchEngine.setIntensity(0);
-          persist();
-        },
-        onMainMenu: returnToMainMenu,
-        onNewGame: resetEntireGame
-      });
+  mountLastRecording(rootEl, {
+    onBackToDesktop: () => {
+      if (state.stage >= 7) state.stage = 6;
+      document.body.setAttribute('data-stage', String(state.stage));
+      glitchEngine.setIntensityForStage(state.stage);
+      persist();
+      mountDesktopEnvironment();
+    },
+    onExploreRoom: () => {
+      state.stage = 6;
+      document.body.setAttribute('data-stage', '6');
+      glitchEngine.setIntensityForStage(6);
+      persist();
+      mountRoomEnvironment();
+    },
+    onShutdownToEnding: () => {
+      state.endingReached = true;
+      state.stage = 8;
+      document.body.setAttribute('data-stage', '8');
+      glitchEngine.setIntensity(0);
+      persist();
     }
   });
 }
@@ -711,8 +711,13 @@ function resumeFromCheckpoint() {
         persist();
         mountDesktopEnvironment();
       },
-      onMainMenu: returnToMainMenu,
-      onNewGame: resetEntireGame
+      onExploreRoom: () => {
+        state.stage = 6;
+        document.body.setAttribute('data-stage', '6');
+        glitchEngine.setIntensityForStage(6);
+        persist();
+        mountRoomEnvironment();
+      }
     });
   } else if (state.stage === 7) {
     launchLastRecordingStage7();

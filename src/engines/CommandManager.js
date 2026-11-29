@@ -128,7 +128,7 @@ export class CommandManager {
   }
 
   getCurrentCommand() {
-    if (this.state.stage >= 7) return null;
+    if (this.state.stage >= 7 || this.state.endingReached) return null;
     const idx = Math.min(this.state.commandStep || 0, COMMAND_SEQUENCE.length - 1);
     return COMMAND_SEQUENCE[idx];
   }
@@ -226,7 +226,7 @@ export class CommandManager {
   }
 
   render(glitchAnim = false) {
-    if (this.state.stage >= 7) {
+    if (this.state.stage >= 7 || this.state.endingReached) {
       this.hide();
       return;
     }

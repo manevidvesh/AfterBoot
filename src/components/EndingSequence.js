@@ -73,7 +73,7 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
       nearestObj: null,
       stage: 6,
       highlightComputer: false,
-      computerOn: true,
+      computerOn: false,
       photoBlink: false,
       chairDisplaced: false,
       timeSec: elapsed / 1000
@@ -94,7 +94,7 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
   rafId = requestAnimationFrame(loop);
 }
 
-export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, onNewGame, onMainMenu }) {
+export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, onExploreRoom }) {
   SoundEngine.stopAmbient();
   SoundEngine.startTrackLoop('ending_star', () => false);
 
@@ -158,12 +158,12 @@ export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, 
     timers.forEach((id) => clearTimeout(id));
     clearInterval(secTimer);
     SoundEngine.playShutdown();
-    mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onMainMenu });
+    mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom });
     onShutdownToEnding();
   });
 }
 
-export function mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onMainMenu }) {
+export function mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom }) {
   root.innerHTML = `
     <div class="sequence-screen crt-shutdown-screen">
       <div class="crt-collapse-line"></div>
@@ -171,11 +171,15 @@ export function mountShutdownAndNightSky(root, { onBackToDesktop, onNewGame, onM
   `;
 
   window.setTimeout(() => {
-    mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu });
-  }, 1600);
+    mountWalkToWindowCutscene(root, {
+      onComplete: () => {
+        mountNightSkyScene(root, { onBackToDesktop, onExploreRoom });
+      }
+    });
+  }, 1550);
 }
 
-export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMenu }) {
+export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
   SoundEngine.updateAmbient(8);
   SoundEngine.startTrackLoop('ending_star', () => false);
 
@@ -186,9 +190,8 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
       <div class="ending-footer" id="ending-footer" style="display:none;">
         <button class="ending-btn" id="end-sit-btn">Just Watch the Sky</button>
         <button class="ending-btn" id="end-desktop-btn">Revisit Memories</button>
+        ${onExploreRoom ? '<button class="ending-btn" id="end-room-btn">Explore the Room</button>' : ''}
         <a href="/" class="ending-btn" style="text-decoration:none;">Return Home (/)</a>
-        ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">404 Entry</button>' : ''}
-        ${onNewGame ? '<button class="ending-btn" id="end-new-btn">Start New Journey</button>' : ''}
       </div>
     </div>
   `;
@@ -314,23 +317,13 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
     onBackToDesktop();
   });
 
-  const menuBtn = root.querySelector('#end-menu-btn');
-  if (menuBtn && onMainMenu) {
-    menuBtn.addEventListener('click', () => {
+  const roomBtn = root.querySelector('#end-room-btn');
+  if (roomBtn && onExploreRoom) {
+    roomBtn.addEventListener('click', () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
       SoundEngine.stopTrackLoop();
-      onMainMenu();
-    });
-  }
-
-  const newBtn = root.querySelector('#end-new-btn');
-  if (newBtn && onNewGame) {
-    newBtn.addEventListener('click', () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
-      SoundEngine.stopTrackLoop();
-      onNewGame();
+      onExploreRoom();
     });
   }
 }
