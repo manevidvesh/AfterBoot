@@ -209,3 +209,61 @@
     animation: none !important;
   }
 }
+
+/* Persistent 404 Escape Bar */
+.persistent-404-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(8, 11, 18, 0.88);
+  border-bottom: 1px solid rgba(232, 199, 136, 0.22);
+  color: #cfd8cc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  z-index: 9500;
+}
+
+.p404-status {
+  color: #f0be74;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.p404-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8fd1a3;
+}
+
+.p404-home-btn {
+  padding: 2px 8px;
+  background: #52749c;
+  color: #fffaf4;
+  text-decoration: none;
+  font-weight: bold;
+  border: 1px solid rgba(255, 250, 240, 0.45);
+  white-space: nowrap;
+}
+
+.p404-home-btn:hover {
+  background: #678cb8;
+}
+
+.intro-stage {
+  padding-top: 48px;
+}
+
+.desktop-shell,
+.room-shell {
+  padding-top: 30px;
+}

@@ -291,6 +291,7 @@ function stopActiveLoops() {
 function resetEntireGame() {
   stopActiveLoops();
   state = SaveSystem.resetForNewGame(state);
+  state.introCompleted = true;
   commandManager.state = state;
   commandManager.welcomeActive = false;
   commandManager.glitchOverrideText = null;
@@ -298,7 +299,8 @@ function resetEntireGame() {
   weirdFlags = { phantomFolderVisible: false, briefLastRecording: false };
   chatBannerOverride = null;
   document.body.setAttribute('data-stage', '1');
-  launchIntroOpening();
+  persist();
+  mountRoomEnvironment();
 }
 
 function returnToMainMenu() {

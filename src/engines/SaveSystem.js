@@ -40,7 +40,7 @@ export function createInitialState(preserveAudio = null) {
       }
     ],
     volume: preserveAudio && typeof preserveAudio.volume === 'number' ? preserveAudio.volume : 0.55,
-    muted: preserveAudio && typeof preserveAudio.muted === 'boolean' ? preserveAudio.muted : false,
+    muted: preserveAudio && typeof preserveAudio.muted === 'boolean' ? preserveAudio.muted : true,
     savedAt: Date.now()
   };
 }

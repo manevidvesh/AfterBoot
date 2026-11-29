@@ -99,7 +99,8 @@ export function mountNightSkyScene(root, { onBackToDesktop, onNewGame, onMainMen
       <div class="ending-footer" id="ending-footer" style="display:none;">
         <button class="ending-btn" id="end-sit-btn">Just Watch the Sky</button>
         <button class="ending-btn" id="end-desktop-btn">Revisit Memories</button>
-        ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">Main Menu</button>' : ''}
+        <a href="/" class="ending-btn" style="text-decoration:none;">Return Home (/)</a>
+        ${onMainMenu ? '<button class="ending-btn" id="end-menu-btn">404 Entry</button>' : ''}
         ${onNewGame ? '<button class="ending-btn" id="end-new-btn">Start New Journey</button>' : ''}
       </div>
     </div>

@@ -46,7 +46,7 @@ export class PlayerController {
     this._onKeyUp = this._handleKeyUp.bind(this);
   }
 
-  mount() {
+  async mount() {
     const firstRoomVisit = !this.state.openingSeen;
 
     this.rootEl.innerHTML = `
@@ -55,10 +55,10 @@ export class PlayerController {
 
         <div class="room-controls-badge">
           <div class="room-controls-row">
-            <span>Move: WASD / Arrows / Click</span>
+            <span>Move: WASD / Arrows / Click • Look: Drag</span>
             <div style="display:flex; gap:4px;">
               <button class="room-mini-btn" id="room-mute-btn">${this.state.muted ? '🔇' : '🔊'}</button>
-              <button class="room-mini-btn" id="room-menu-btn" title="Main Menu">☰ Menu</button>
+              <button class="room-mini-btn" id="room-menu-btn" title="404 Entry">☰ 404</button>
             </div>
           </div>
           <div>Interact: [E] or Click Prompt</div>
@@ -100,7 +100,12 @@ export class PlayerController {
     this.dlgTextEl = document.getElementById('room-dlg-text');
     this.dlgActionsEl = document.getElementById('room-dlg-actions');
 
-    this.scene = new RoomScene(this.canvas);
+    try {
+      const { RoomScene3D } = await import('./RoomScene3D.js');
+      this.scene = new RoomScene3D(this.canvas);
+    } catch {
+      this.scene = new RoomScene(this.canvas);
+    }
     this.movement.setEnabled(true);
     SoundEngine.updateAmbient(this.state.stage);
 
@@ -123,9 +128,36 @@ export class PlayerController {
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
 
+    let pointerDownPos = null;
+    let didDragOrbit = false;
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      didDragOrbit = false;
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!pointerDownPos || !this.scene?.setCameraOrbit) return;
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (Math.hypot(dx, dy) > 6) {
+        didDragOrbit = true;
+        this.scene.setCameraOrbit(-dx * 0.004, dy * 0.003);
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      }
+    });
+
+    this.canvas.addEventListener('pointerup', () => {
+      pointerDownPos = null;
+    });
+
     this.canvas.addEventListener('click', (e) => {
+      if (didDragOrbit) {
+        didDragOrbit = false;
+        return;
+      }
       SoundEngine.init();
-      if (this.dialogueOpen) return;
+      if (this.dialogueOpen || !this.scene) return;
       const worldPt = this.scene.screenToWorld(e.clientX, e.clientY);
       const clickedObj = this.interaction.findClickedObject(worldPt.x, worldPt.y);
       if (clickedObj && this.interaction.nearest?.id === clickedObj.id) {
@@ -211,6 +243,7 @@ export class PlayerController {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.scene?.dispose?.();
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
     this._savePosition();
@@ -333,8 +366,16 @@ export class PlayerController {
               primary: true,
               onClick: () => {
                 this.commandManager.completeCommand('cmd_turn_on_computer');
-                this.unmount();
-                this.onTriggerComputerPower();
+                this.movement.setEnabled(false);
+                if (this.scene?.triggerZoomToComputer) {
+                  this.scene.triggerZoomToComputer(() => {
+                    this.unmount();
+                    this.onTriggerComputerPower();
+                  });
+                } else {
+                  this.unmount();
+                  this.onTriggerComputerPower();
+                }
               }
             }
           ]
@@ -353,8 +394,16 @@ export class PlayerController {
             primary: true,
             onClick: () => {
               this.commandManager.completeCommand('cmd_turn_on_computer');
-              this.unmount();
-              this.onTriggerComputerPower();
+              this.movement.setEnabled(false);
+              if (this.scene?.triggerZoomToComputer) {
+                this.scene.triggerZoomToComputer(() => {
+                  this.unmount();
+                  this.onTriggerComputerPower();
+                });
+              } else {
+                this.unmount();
+                this.onTriggerComputerPower();
+              }
             }
           }
         ]

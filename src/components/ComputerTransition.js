@@ -26,8 +26,9 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
   const logEl = document.getElementById('trans-log');
   const lines = [
     { text: 'KEEPSAKE BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
+    { text: `HTTP 404 UNRESOLVED: ${window.location.pathname || '/404'}`, cls: 'boot-line-weird' },
     { text: 'NOTICE: DRIVE WAS ALREADY SPINNING BEFORE POWER ON.', cls: 'boot-line-weird' },
-    { text: 'SYSTEM DATE: 2026-11-29 -> REWINDING TO OCT 14, 2004', cls: 'boot-line-weird' },
+    { text: 'SYSTEM DATE: 2026-11-30 -> REWINDING TO OCT 14, 2004', cls: 'boot-line-weird' },
     { text: 'WARNING: 498 MB OCCUPIED BY UNFINISHED MEMORIES.', cls: 'boot-line-alert' },
     { text: 'LOADING DESKTOP PROFILE: DHRUV...', cls: '' }
   ];
