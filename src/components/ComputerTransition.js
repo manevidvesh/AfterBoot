@@ -1,5 +1,5 @@
 // ============================================================================
-// Computer Startup Transition (2.5D Room Desk -> CRT Glow -> BIOS -> Desktop)
+// Computer Startup Cutscene (CMD Boot -> Ghostly "404 ERROR" Flash -> Desktop)
 // ============================================================================
 
 import { SoundEngine } from '../engines/SoundEngine.js';
@@ -20,13 +20,19 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
         </div>
         <div id="trans-log" style="font-family:var(--font-mono); font-size:12px; line-height:1.6; color:#cbe3ba;"></div>
       </div>
+
+      <div class="ghost-404-overlay" id="ghost-404-overlay" aria-live="assertive">
+        <div class="ghost-404-code">404 ERROR</div>
+        <div class="ghost-404-sub">MEMORY SECTOR NOT FOUND</div>
+      </div>
     </div>
   `;
 
   const logEl = document.getElementById('trans-log');
+  const ghost404El = document.getElementById('ghost-404-overlay');
+
   const lines = [
     { text: 'KEEPSAKE BIOS v2.04 — MEMORY CHECK... 512 MB OK', cls: '' },
-    { text: `HTTP 404 UNRESOLVED: ${window.location.pathname || '/404'}`, cls: 'boot-line-weird' },
     { text: 'NOTICE: DRIVE WAS ALREADY SPINNING BEFORE POWER ON.', cls: 'boot-line-weird' },
     { text: 'SYSTEM DATE: 2026-11-30 -> REWINDING TO OCT 14, 2004', cls: 'boot-line-weird' },
     { text: 'WARNING: 498 MB OCCUPIED BY UNFINISHED MEMORIES.', cls: 'boot-line-alert' },
@@ -39,10 +45,21 @@ export function mountComputerTransition(rootEl, { commandManager, onComplete }) 
       if (line.cls) div.className = line.cls;
       div.textContent = `> ${line.text}`;
       logEl.appendChild(div);
-    }, 900 + idx * 450);
+    }, 650 + idx * 420);
   });
+
+  // Sudden ghostly "404 ERROR" warning appears and fades away like an apparition
+  const ghostStart = 650 + lines.length * 420 + 200;
+  window.setTimeout(() => {
+    SoundEngine.playError();
+    ghost404El.classList.add('is-visible');
+  }, ghostStart);
+
+  window.setTimeout(() => {
+    ghost404El.classList.add('is-fading');
+  }, ghostStart + 1300);
 
   window.setTimeout(() => {
     onComplete();
-  }, 900 + lines.length * 450 + 650);
+  }, ghostStart + 2100);
 }

@@ -268,3 +268,51 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Sudden Ghostly "404 ERROR" Warning During Computer Boot Cutscene */
+.ghost-404-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(6, 8, 14, 0.88);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.06);
+  transition: opacity 0.22s ease, transform 0.65s ease;
+}
+
+.ghost-404-overlay.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ghost-404-overlay.is-fading {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.ghost-404-code {
+  font-family: var(--font-mono);
+  font-size: clamp(44px, 9vw, 84px);
+  font-weight: bold;
+  letter-spacing: 6px;
+  color: #f05a67;
+  text-shadow:
+    0 0 18px rgba(240, 90, 103, 0.7),
+    3px 0 rgba(120, 220, 255, 0.45),
+    -3px 0 rgba(255, 110, 130, 0.45);
+}
+
+.ghost-404-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 2.4vw, 16px);
+  letter-spacing: 3px;
+  color: #e4d8dc;
+  opacity: 0.88;
+}

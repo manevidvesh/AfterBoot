@@ -1,5 +1,5 @@
 // ============================================================================
-// 404-First Opening Screen: "ERROR 404 — SECTOR NOT FOUND"
+// Opening Screen: "READY TO BE DHRUV?"
 // ============================================================================
 
 import { SoundEngine } from '../engines/SoundEngine.js';
@@ -8,14 +8,12 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
   glitchEngine.setIntensity(0.18);
   glitchEngine.startAmbient();
 
-  const missingPath = window.location.pathname || '/404';
-
   rootEl.innerHTML = `
     <div class="intro-stage" id="intro-stage">
       <div class="intro-crt-glow"></div>
 
       <div class="intro-topbar">
-        <span>HTTP 404 // MEM_SECTOR_04</span>
+        <span>KEEPSAKE_TERMINAL // MEM_SECTOR 00</span>
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="intro-mute-btn" id="intro-mute-btn">${state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON'}</button>
           <a href="/" class="intro-mute-btn" style="text-decoration:none;">HOME (/)</a>
@@ -23,32 +21,16 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
       </div>
 
       <main class="intro-center">
-        <div class="intro-terminal-lines" style="min-height:auto; gap:8px;">
-          <div class="intro-line visible" id="intro-l1">
-            HTTP 404 — ROUTE NOT FOUND: <code id="intro-missing-path"></code>
-          </div>
-          <div class="intro-line visible dimmed" id="intro-l2" style="font-size:12.5px;">
-            The page you requested does not exist. Only an old computer still humming in Dhruv&apos;s room remains.
-          </div>
-        </div>
-
-        <div class="intro-title-wrap visible" id="intro-title-wrap" style="margin-top:8px;">
-          <h1 class="intro-main-title" id="intro-main-title">404 // MEMORY NOT FOUND</h1>
+        <div class="intro-title-wrap visible" id="intro-title-wrap" style="margin-top:0; gap:18px;">
+          <h1 class="intro-main-title" id="intro-main-title">READY TO BE DHRUV?</h1>
           <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-            <button class="intro-enter-btn" id="intro-enter-btn">[ INVESTIGATE SECTOR ]</button>
-            ${hasSave && onContinue ? '<button class="intro-enter-btn" id="intro-continue-btn">[ CONTINUE RECOVERY ]</button>' : ''}
-            <a href="/" class="intro-enter-btn" style="text-decoration:none;">[ RETURN HOME ]</a>
-          </div>
-          <div class="intro-sub-note" id="intro-sub-note">
-            Enter the 3D bedroom and switch on the computer to trace what was lost.
+            <button class="intro-enter-btn" id="intro-enter-btn">[ ENTER THE ROOM ]</button>
+            ${hasSave && onContinue ? '<button class="intro-enter-btn" id="intro-continue-btn">[ CONTINUE ]</button>' : ''}
           </div>
         </div>
       </main>
     </div>
   `;
-
-  const pathCode = document.getElementById('intro-missing-path');
-  if (pathCode) pathCode.textContent = missingPath;
 
   const stageEl = document.getElementById('intro-stage');
   const mainTitle = document.getElementById('intro-main-title');

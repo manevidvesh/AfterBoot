@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 // Memory Sector Not Found — KeepsakeOS</title>
+  <title>KeepsakeOS // Ready to be Dhruv?</title>
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/desktop.css" />
   <link rel="stylesheet" href="/src/styles/windows.css" />
@@ -14,11 +14,6 @@
 </head>
 <body data-stage="1">
   <div id="crt-frame">
-    <div id="persistent-404-bar" class="persistent-404-bar" role="region" aria-label="404 Status and Home Navigation">
-      <span class="p404-status" id="p404-status">ERROR 404 — PAGE NOT FOUND</span>
-      <span class="p404-path" id="p404-path"></span>
-      <a href="/" class="p404-home-btn" id="p404-home-btn">HOME (/)</a>
-    </div>
     <div id="app-root"></div>
     <div id="command-hud-root"></div>
     <div id="crt-scanlines" aria-hidden="true"></div>
@@ -27,10 +22,6 @@
   </div>
   <script>
     window.__IS_404_PAGE__ = true;
-    (function () {
-      var p = document.getElementById('p404-path');
-      if (p) p.textContent = window.location.pathname || '/404';
-    })();
   </script>
   <script type="module" src="/src/main.js"></script>
 </body>

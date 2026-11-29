@@ -47,7 +47,7 @@
 
 .intro-topbar {
   position: fixed;
-  top: 40px;
+  top: 14px;
   right: 16px;
   left: 16px;
   display: flex;
@@ -260,10 +260,10 @@
 }
 
 .intro-stage {
-  padding-top: 48px;
+  padding-top: 28px;
 }
 
 .desktop-shell,
 .room-shell {
-  padding-top: 30px;
+  padding-top: 0;
 }
