@@ -4,6 +4,16 @@
 
 export const WEIRDNESS_EVENTS = [
   {
+    id: 'ghost_whisper_flash',
+    minStage: 4,
+    maxStage: 5,
+    cooldownMs: 45000,
+    weight: 16,
+    once: true,
+    type: 'ghost_whisper',
+    line: 'I NEVER LOGGED OUT.'
+  },
+  {
     id: 'feeling_notification',
     minStage: 1,
     maxStage: 6,

@@ -467,6 +467,20 @@ function handleWeirdnessEvent(ev) {
       glitchEngine.triggerMicroGlitch({ rgb: true, bands: true, staticBurst: true, tear: true, duration: 260 });
       winMgr.flickerActiveWindow();
       break;
+    case 'ghost_whisper': {
+      SoundEngine.playError();
+      flashGlitch('glitch-tear', 300);
+      const ov = document.createElement('div');
+      ov.className = 'desktop-ghost-whisper';
+      ov.textContent = ev.line || 'I NEVER LOGGED OUT.';
+      document.body.appendChild(ov);
+      window.setTimeout(() => ov.classList.add('is-visible'), 20);
+      window.setTimeout(() => {
+        ov.classList.remove('is-visible');
+        window.setTimeout(() => ov.remove(), 450);
+      }, 1150);
+      break;
+    }
   }
   persist();
 }

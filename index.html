@@ -3,108 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeepsakeOS // Node 2004</title>
+  <title>KeepsakeOS // Terminal Node 00</title>
   <link rel="stylesheet" href="/src/styles/tokens.css" />
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 35%, #19243b 0%, #090d16 100%);
-      color: #e8edf7;
-      font-family: "Tahoma", "Verdana", sans-serif;
-      padding: 24px;
-    }
-    .home-window {
-      max-width: 540px;
-      width: 100%;
-      background: #efe8d8;
-      color: #2a2421;
-      border-top: 2px solid #fffaf0;
-      border-left: 2px solid #fffaf0;
-      border-right: 2px solid #4c4138;
-      border-bottom: 2px solid #4c4138;
-      box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.45);
-    }
-    .home-titlebar {
-      background: linear-gradient(90deg, #5c7c9e 0%, #9b7d8e 60%, #d4949c 100%);
-      color: #fffaf4;
-      padding: 6px 10px;
-      font-size: 12.5px;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .home-body {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .home-code {
-      font-family: "Lucida Console", monospace;
-      font-size: 12px;
-      color: #52749c;
-      letter-spacing: 0.5px;
-    }
-    .home-body h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.25;
-    }
-    .home-body p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #4a403a;
-    }
-    .home-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-    .home-btn {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 14px;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: bold;
-      background: #efe8d8;
-      color: #2a2421;
-      border-top: 2px solid #fffaf0;
-      border-left: 2px solid #fffaf0;
-      border-right: 2px solid #4c4138;
-      border-bottom: 2px solid #4c4138;
-    }
-    .home-btn.primary {
-      background: #52749c;
-      color: #fffaf4;
-    }
-  </style>
+  <link rel="stylesheet" href="/src/styles/intro.css" />
+  <link rel="stylesheet" href="/src/styles/glitch.css" />
 </head>
-<body>
-  <main class="home-window">
-    <div class="home-titlebar">
-      <span>KeepsakeOS // Archive Index</span>
-      <span>HTTP 200 — HOME</span>
-    </div>
-    <div class="home-body">
-      <div class="home-code">ROOT NODE / • STATUS 200 OK</div>
-      <h1>Nothing is missing here.</h1>
-      <p>
-        This is the working root index. Behind any missing URL on this host, an old computer in
-        Dhruv&apos;s room is still powered on.
-      </p>
-      <div class="home-actions">
-        <a class="home-btn primary" href="/missing-sector-04">Visit /missing-sector-04 (HTTP 404)</a>
-        <a class="home-btn" href="/archive/2004/lost-memory">Visit /archive/2004/lost-memory (HTTP 404)</a>
+<body data-stage="1">
+  <div id="crt-frame">
+    <div class="intro-stage">
+      <div class="intro-crt-glow"></div>
+
+      <div class="intro-topbar">
+        <span>KEEPSAKE_TERMINAL // NODE 00</span>
+        <span class="intro-mute-btn" style="cursor:default;">HTTP 200 — ONLINE</span>
       </div>
+
+      <main class="intro-center">
+        <div class="intro-terminal-lines" style="min-height:auto; gap:8px;">
+          <div class="intro-line visible">
+            STATUS: 200 OK — NOTHING IS MISSING HERE.
+          </div>
+          <div class="intro-line visible dimmed" style="font-size:12.5px;">
+            Some memories were left behind on routes that no longer exist.
+          </div>
+        </div>
+
+        <div class="intro-title-wrap visible" style="margin-top:8px; gap:18px;">
+          <h1 class="intro-main-title">KEEPSAKE // 2004</h1>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+            <a href="/missing-sector-04" class="intro-enter-btn" style="text-decoration:none;">
+              [ /missing-sector-04 ]
+            </a>
+            <a href="/archive/2004/lost-memory" class="intro-enter-btn" style="text-decoration:none;">
+              [ /archive/2004/lost-memory ]
+            </a>
+          </div>
+          <div class="intro-sub-note">
+            Visit any missing route to step into Dhruv&apos;s room.
+          </div>
+        </div>
+      </main>
     </div>
-  </main>
+    <div id="crt-scanlines" aria-hidden="true"></div>
+    <div id="crt-vignette" aria-hidden="true"></div>
+  </div>
 </body>
 </html>
