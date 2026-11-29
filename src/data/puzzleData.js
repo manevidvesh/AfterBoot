@@ -26,7 +26,7 @@ export const PUZZLES = {
   photo_reconstruct: {
     id: 'photo_reconstruct',
     title: 'Reconstruct Missing Photograph',
-    hint: 'Swap the 3x3 scrambled photo tiles back into order: starry sky at top, Observatory Hill treeline in middle, two figures looking up at bottom.',
+    hint: 'Swap tiles to line up the crescent moon (top-left), Vega star (top-center), streetlamp (right), and the wooden park bench below.',
     gridSize: 3
   },
 

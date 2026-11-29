@@ -20,8 +20,8 @@ export function renderPhotoViewer(container, winApi, {
   let currentId = initialPhotoId;
   let altFrame = false;
 
-  // Deterministic scramble for 3x3 photo reconstruction puzzle
-  let tiles = [3, 0, 2, 6, 4, 1, 7, 8, 5];
+  // Clean, fair 3-swap scramble for 3x3 photo reconstruction puzzle
+  let tiles = [1, 0, 2, 3, 5, 4, 6, 8, 7];
   let selectedTileIdx = null;
 
   const getAvailablePhotoIds = () => {

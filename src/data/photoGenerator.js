@@ -311,47 +311,93 @@ export function renderPhotoToCanvas(canvas, photoId, alternate = false) {
   } else if (photoId === 'observatory_night') {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, '#091124');
-    grad.addColorStop(0.7, '#1b2b4a');
-    grad.addColorStop(1, '#151924');
+    grad.addColorStop(0.68, '#1b2b4a');
+    grad.addColorStop(1, '#1a202c');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
     // Stars
     ctx.fillStyle = '#dfe9ff';
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 45; i++) {
       const sx = (i * 53 + 17) % w;
-      const sy = (i * 37 + 11) % 135;
+      const sy = (i * 37 + 11) % 125;
       ctx.fillRect(sx, sy, (i % 3 === 0) ? 2 : 1, (i % 3 === 0) ? 2 : 1);
     }
 
-    // Bright Vega star
-    const vegaGlow = ctx.createRadialGradient(168, 42, 1, 168, 42, 18);
-    vegaGlow.addColorStop(0, 'rgba(255, 244, 200, 1)');
+    // Tile 0 (Top-Left): Crescent Moon
+    ctx.fillStyle = '#f5e8ba';
+    ctx.beginPath();
+    ctx.arc(48, 36, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0e172f';
+    ctx.beginPath();
+    ctx.arc(54, 32, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tile 1 (Top-Center): Bright Vega star with cross-rays
+    const vegaGlow = ctx.createRadialGradient(160, 36, 1, 160, 36, 20);
+    vegaGlow.addColorStop(0, 'rgba(255, 246, 204, 1)');
     vegaGlow.addColorStop(1, 'rgba(255, 244, 200, 0)');
     ctx.fillStyle = vegaGlow;
-    ctx.fillRect(145, 20, 46, 46);
+    ctx.fillRect(138, 14, 44, 44);
+    ctx.fillStyle = '#fff9de';
+    ctx.fillRect(150, 35, 20, 2);
+    ctx.fillRect(159, 26, 2, 20);
 
-    // Hill silhouette
-    ctx.fillStyle = '#0e131e';
+    // Tile 2 & 5 & 8 (Right): Glowing Park Streetlamp
+    const lampGlow = ctx.createRadialGradient(268, 56, 2, 268, 56, 30);
+    lampGlow.addColorStop(0, 'rgba(255, 214, 132, 0.9)');
+    lampGlow.addColorStop(1, 'rgba(255, 214, 132, 0)');
+    ctx.fillStyle = lampGlow;
+    ctx.fillRect(236, 24, 64, 64);
+    ctx.fillStyle = '#ffe6a3';
+    ctx.fillRect(262, 48, 12, 14);
+    ctx.fillStyle = '#262b38';
+    ctx.fillRect(266, 62, 4, 124); // pole down to tile 8
+    ctx.fillRect(259, 184, 18, 6);
+
+    // Hill ground & Left tree silhouette (Tile 3 & 6)
+    ctx.fillStyle = '#101521';
     ctx.beginPath();
-    ctx.moveTo(0, 175);
-    ctx.quadraticCurveTo(160, 128, w, 178);
+    ctx.moveTo(0, 152);
+    ctx.quadraticCurveTo(160, 124, w, 156);
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fill();
 
+    // Tree on left (Tile 3)
+    ctx.fillStyle = '#0a0f18';
+    ctx.fillRect(36, 102, 10, 48);
+    ctx.beginPath();
+    ctx.arc(41, 92, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wooden Park Bench spanning across bottom-left / center / bottom-right (Tiles 3-8)
+    ctx.fillStyle = '#734f38';
+    ctx.fillRect(72, 134, 172, 9); // backrest upper slat
+    ctx.fillRect(72, 147, 172, 7); // backrest lower slat
+    ctx.fillStyle = '#8c6246';
+    ctx.fillRect(66, 158, 184, 9); // seat plank across tiles 6, 7, 8
+    ctx.fillStyle = '#402c22';
+    ctx.fillRect(80, 132, 8, 56); // left leg & armrest
+    ctx.fillRect(228, 132, 8, 56); // right leg & armrest
+
+    // Yellow umbrella leaning on bench (Tile 7)
+    ctx.fillStyle = '#ebc24b';
+    ctx.fillRect(184, 162, 42, 6);
+
     if (!alternate) {
-      // Two figures looking up
-      ctx.fillStyle = '#06080f';
-      ctx.fillRect(138, 128, 12, 28);
+      // Two figures seated together on the bench looking up (Tile 4)
+      ctx.fillStyle = '#090c14';
+      ctx.fillRect(128, 114, 16, 44);
       ctx.beginPath();
-      ctx.arc(144, 122, 6, 0, Math.PI * 2);
+      ctx.arc(136, 106, 7, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillRect(156, 131, 11, 25);
+      ctx.fillRect(152, 117, 15, 41);
       ctx.beginPath();
-      ctx.arc(161, 125, 5.5, 0, Math.PI * 2);
+      ctx.arc(159, 109, 6.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
