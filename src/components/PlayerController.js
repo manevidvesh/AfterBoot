@@ -51,17 +51,17 @@ export class PlayerController {
 
     this.rootEl.innerHTML = `
       <div class="room-shell" id="room-shell">
-        <canvas class="room-canvas" id="room-canvas"></canvas>
+        <canvas class="room-canvas" id="room-canvas" aria-label="Interactive 3D view of Dhruv's bedroom"></canvas>
 
         <div class="room-controls-badge">
           <div class="room-controls-row">
-            <span>Move: WASD / Arrows / Click • Look: Drag</span>
-            <div style="display:flex; gap:4px;">
-              <button class="room-mini-btn" id="room-mute-btn">${this.state.muted ? '🔇' : '🔊'}</button>
-              <button class="room-mini-btn" id="room-menu-btn" title="404 Entry">☰ 404</button>
+            <span class="room-controls-help">Move: WASD / Arrows / Click • Look: Drag</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button class="room-mini-btn" id="room-mute-btn" aria-label="Toggle audio mute" aria-pressed="${this.state.muted ? 'true' : 'false'}">${this.state.muted ? '🔇' : '🔊'}</button>
+              <button class="room-mini-btn" id="room-menu-btn" title="404 Entry" aria-label="Back to 404 entry screen">☰ 404</button>
             </div>
           </div>
-          <div>Interact: [E] or Click Prompt</div>
+          <div class="room-controls-help">Interact: [E] or Click Prompt</div>
           ${this.state.booted ? `<button class="room-mini-btn" id="room-back-pc-btn" style="margin-top:4px;">💻 Return to Computer Screen</button>` : ''}
         </div>
 
@@ -73,15 +73,15 @@ export class PlayerController {
           <div class="room-dialogue-actions" id="room-dlg-actions"></div>
         </div>
 
-        <div class="touch-pad" id="touch-pad">
+        <div class="touch-pad" id="touch-pad" role="group" aria-label="Movement controls">
           <div></div>
-          <button class="touch-btn" data-dir="up">▲</button>
+          <button class="touch-btn" data-dir="up" aria-label="Move up">▲</button>
           <div></div>
-          <button class="touch-btn" data-dir="left">◀</button>
-          <button class="touch-btn" id="touch-interact">E</button>
-          <button class="touch-btn" data-dir="right">▶</button>
+          <button class="touch-btn" data-dir="left" aria-label="Move left">◀</button>
+          <button class="touch-btn" id="touch-interact" aria-label="Interact with nearby object">E</button>
+          <button class="touch-btn" data-dir="right" aria-label="Move right">▶</button>
           <div></div>
-          <button class="touch-btn" data-dir="down">▼</button>
+          <button class="touch-btn" data-dir="down" aria-label="Move down">▼</button>
           <div></div>
         </div>
 
@@ -177,9 +177,11 @@ export class PlayerController {
       }
     });
 
-    document.getElementById('room-mute-btn').addEventListener('click', () => {
+    const roomMuteBtn = document.getElementById('room-mute-btn');
+    roomMuteBtn.addEventListener('click', () => {
       this.onToggleMute();
-      document.getElementById('room-mute-btn').textContent = this.state.muted ? '🔇' : '🔊';
+      roomMuteBtn.textContent = this.state.muted ? '🔇' : '🔊';
+      roomMuteBtn.setAttribute('aria-pressed', this.state.muted ? 'true' : 'false');
     });
 
     const menuBtn = document.getElementById('room-menu-btn');

@@ -5,7 +5,14 @@
 import { TRACKS } from '../data/memoryDatabase.js';
 import { PUZZLES } from '../data/puzzleData.js';
 import { PuzzleEngine } from '../engines/PuzzleEngine.js';
-import { SoundEngine } from '../engines/SoundEngine.js';
+import { SoundEngine, AUDIO_ASSET_PATHS } from '../engines/SoundEngine.js';
+
+function formatTime(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds || 0));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
 
 export function renderMusicPlayer(container, winApi, {
   initialTrackId,
@@ -71,19 +78,26 @@ export function renderMusicPlayer(container, winApi, {
 
     const body = container.querySelector('#music-tab-body');
 
+    const curDuration = () => {
+      const prog = playing ? SoundEngine.getTrackProgress() : null;
+      return prog?.duration || currentTrack.duration;
+    };
+
+    const durSec = curDuration();
+
     // Main Tape Deck View
     body.innerHTML = `
       <div class="player-deck">
         <div class="player-screen-row">
           <span id="deck-title">${displayTitle}</span>
-          <span id="deck-time">0:00 / 0:${String(currentTrack.duration).padStart(2, '0')}</span>
+          <span id="deck-time">${formatTime(elapsed)} / ${formatTime(durSec)}</span>
         </div>
         <canvas class="player-waveform" id="wave-canvas" width="440" height="54"></canvas>
         <div class="player-caption-box" id="deck-caption">Press Play to listen to this memory.</div>
         <div class="player-progress-wrap">
-          <span id="deck-elapsed">0:00</span>
-          <input type="range" class="player-progress" id="deck-seek" min="0" max="${currentTrack.duration}" value="${elapsed}" />
-          <span>0:${String(currentTrack.duration).padStart(2, '0')}</span>
+          <span id="deck-elapsed">${formatTime(elapsed)}</span>
+          <input type="range" class="player-progress" id="deck-seek" min="0" max="${Math.ceil(durSec)}" value="${Math.floor(elapsed)}" />
+          <span id="deck-total">${formatTime(durSec)}</span>
         </div>
         <div class="player-controls">
           <div style="display:flex; gap:6px;">
@@ -127,7 +141,8 @@ export function renderMusicPlayer(container, winApi, {
       const btn = document.createElement('button');
       const trTitle = tr.id === 'corrupted_track' && songIdSolved ? tr.solvedTitle : tr.title;
       btn.className = `track-row ${tr.id === currentTrack.id ? 'active' : ''} ${tr.mood === 'weird' && !songIdSolved ? 'weird' : ''}`;
-      btn.innerHTML = `<span>${tr.filename} — ${trTitle}</span><span>0:${String(tr.duration).padStart(2, '0')}</span>`;
+      const badge = AUDIO_ASSET_PATHS[tr.id] ? '♫' : formatTime(tr.duration);
+      btn.innerHTML = `<span>${tr.filename} — ${trTitle}</span><span>${badge}</span>`;
       btn.addEventListener('click', () => {
         SoundEngine.playClick();
         stopPlayback();
@@ -142,16 +157,21 @@ export function renderMusicPlayer(container, winApi, {
     const updateProgressUI = () => {
       const seek = body.querySelector('#deck-seek');
       const elSpan = body.querySelector('#deck-elapsed');
+      const totSpan = body.querySelector('#deck-total');
       const timeSpan = body.querySelector('#deck-time');
       const capEl = body.querySelector('#deck-caption');
       const modeEl = body.querySelector('#deck-mode');
       if (!seek) return;
 
-      const sec = Math.max(0, Math.min(currentTrack.duration, Math.floor(elapsed)));
+      const dur = curDuration();
+      seek.max = String(Math.ceil(dur));
+      const sec = Math.max(0, Math.min(dur, Math.floor(elapsed)));
       seek.value = String(sec);
-      const fmt = `0:${String(sec).padStart(2, '0')}`;
+      const fmt = formatTime(sec);
+      const totFmt = formatTime(dur);
       elSpan.textContent = fmt;
-      timeSpan.textContent = `${fmt} / 0:${String(currentTrack.duration).padStart(2, '0')}`;
+      if (totSpan) totSpan.textContent = totFmt;
+      timeSpan.textContent = `${fmt} / ${totFmt}`;
       modeEl.textContent = backwardsGlitch ? '◄◄ REWINDING?' : playing ? '● PLAYING' : 'IDLE';
 
       const activeCap = [...currentTrack.captions].reverse().find((c) => sec >= c.at);
@@ -166,24 +186,43 @@ export function renderMusicPlayer(container, winApi, {
       if (onPlayingChange) onPlayingChange(true);
       if (onPlayedTrack) onPlayedTrack(currentTrack.id);
       SoundEngine.startTrackLoop(currentTrack.id, () => backwardsGlitch);
+      if (elapsed > 0) {
+        SoundEngine.seekTrack(elapsed);
+      }
       if (tickTimer) clearInterval(tickTimer);
       tickTimer = window.setInterval(() => {
         if (!playing) return;
-        // Stage 3+ corrupted track briefly runs backwards automatically around 9s
+        // Stage 3+ corrupted track briefly runs backwards / slows around 9s
         if (currentTrack.id === 'corrupted_track' && elapsed >= 9 && elapsed < 12 && !backwardsGlitch) {
           backwardsGlitch = true;
-          window.setTimeout(() => { backwardsGlitch = false; }, 2200);
+          SoundEngine.setTrackWarp(true);
+          window.setTimeout(() => {
+            backwardsGlitch = false;
+            SoundEngine.setTrackWarp(false);
+          }, 2200);
         }
-        elapsed += backwardsGlitch ? -0.5 : 0.5;
-        if (elapsed < 0) elapsed = 0;
-        if (elapsed >= currentTrack.duration) {
-          elapsed = 0;
-          stopPlayback();
-          renderUI();
-          return;
+
+        const prog = SoundEngine.getTrackProgress();
+        if (prog) {
+          if (prog.ended) {
+            elapsed = 0;
+            stopPlayback();
+            renderUI();
+            return;
+          }
+          elapsed = prog.currentTime;
+        } else {
+          elapsed += backwardsGlitch ? -0.5 : 0.5;
+          if (elapsed < 0) elapsed = 0;
+          if (elapsed >= currentTrack.duration) {
+            elapsed = 0;
+            stopPlayback();
+            renderUI();
+            return;
+          }
         }
         updateProgressUI();
-      }, 500);
+      }, 450);
       renderUI();
     };
 
@@ -206,6 +245,7 @@ export function renderMusicPlayer(container, winApi, {
 
     body.querySelector('#deck-seek').addEventListener('input', (e) => {
       elapsed = parseFloat(e.target.value);
+      SoundEngine.seekTrack(elapsed);
       updateProgressUI();
     });
 

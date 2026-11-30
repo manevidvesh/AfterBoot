@@ -170,6 +170,21 @@
   margin: 0;
 }
 
+.intro-missing-note {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  padding-top: 6px;
+  border-top: 1px dashed rgba(76, 65, 56, 0.28);
+}
+
+.intro-missing-note code {
+  color: var(--accent-blue);
+  font-weight: bold;
+  word-break: break-all;
+}
+
 .intro-prompt-caption {
   font-family: var(--font-mono);
   font-size: 11.5px;

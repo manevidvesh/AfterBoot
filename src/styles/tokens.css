@@ -269,6 +269,17 @@ body {
   font-weight: bold;
 }
 
+.retro-btn:focus-visible,
+.room-mini-btn:focus-visible,
+.touch-btn:focus-visible,
+.tray-btn:focus-visible,
+.desktop-icon:focus-visible,
+.command-hud-hint-btn:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--highlight-yellow);
+  outline-offset: 2px;
+}
+
 /* Custom retro scrollbars */
 ::-webkit-scrollbar {
   width: 14px;

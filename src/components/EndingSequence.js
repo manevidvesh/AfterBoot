@@ -403,7 +403,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
             <div class="credits-studio">C@talyst</div>
             <div class="credits-names">
               <div>Sreeja Palakurthi</div>
-              <div>Mane Vidyesh</div>
+              <div>Mane Vidvesh</div>
               <div>Sai Varshini Mudu</div>
             </div>
           </div>

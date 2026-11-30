@@ -278,14 +278,23 @@
 @media (hover: none) and (pointer: coarse), (max-width: 780px) {
   .touch-pad {
     display: grid;
+    left: 12px;
+    bottom: 14px;
   }
   .room-controls-badge {
     top: auto;
-    bottom: 18px;
+    bottom: 14px;
     right: 12px;
+    max-width: calc(100vw - 166px);
+    padding: 6px 8px;
+  }
+  .room-controls-help {
+    display: none;
   }
   .room-prompt-pill {
-    bottom: 155px;
+    bottom: 164px;
+    max-width: calc(100vw - 24px);
+    text-align: center;
   }
 }
 

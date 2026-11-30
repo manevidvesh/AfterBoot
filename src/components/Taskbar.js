@@ -25,8 +25,8 @@ export class Taskbar {
         <div class="taskbar-divider"></div>
         <div class="taskbar-tasks" id="taskbar-tasks"></div>
         <div class="taskbar-tray retro-inset">
-          <button class="tray-btn" id="tray-mute-btn" title="Mute / Unmute">${state.muted ? '🔇' : '🔊'}</button>
-          <input type="range" id="tray-vol" min="0" max="1" step="0.05" value="${state.volume}" style="width:54px;" title="Volume" />
+          <button class="tray-btn" id="tray-mute-btn" title="Mute / Unmute" aria-label="Toggle audio mute" aria-pressed="${state.muted ? 'true' : 'false'}">${state.muted ? '🔇' : '🔊'}</button>
+          <input type="range" id="tray-vol" min="0" max="1" step="0.05" value="${state.volume}" style="width:54px;" title="Volume" aria-label="Audio volume" />
           <span class="tray-clock ${this.glitchText ? 'glitched' : ''}" id="tray-clock"></span>
         </div>
       </div>

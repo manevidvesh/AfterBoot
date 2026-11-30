@@ -14,11 +14,15 @@ import sys
 import urllib.parse
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "4173"))
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("text/html", ".html")
+mimetypes.add_type("audio/mpeg", ".mp3")
+mimetypes.add_type("audio/ogg", ".ogg")
+mimetypes.add_type("audio/mp4", ".m4a")
 
 
 class AfterBootHandler(http.server.SimpleHTTPRequestHandler):
@@ -86,8 +90,8 @@ class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    with ReusableTCPServer(("127.0.0.1", port), AfterBootHandler) as httpd:
-        print(f"AfterBootOS server running at http://127.0.0.1:{port}")
+    with ReusableTCPServer((HOST, port), AfterBootHandler) as httpd:
+        print(f"AfterBootOS server running at http://{HOST}:{port}")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

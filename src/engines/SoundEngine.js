@@ -4,11 +4,11 @@
 
 // Drop real .wav/.mp3 files into assets/audio/ and map them here to override synth
 export const AUDIO_ASSET_PATHS = {
-  paper_lanterns: null, // e.g. 'assets/audio/paper_lanterns.mp3'
-  rain_on_tin_roof: null,
+  paper_lanterns: '/assets/audio/paper_lanterns.ogg',
+  rain_on_tin_roof: '/assets/audio/rain_on_tin_roof.mp3',
   voice_note_tea: null,
-  corrupted_track: null,
-  observatory_bside: null,
+  corrupted_track: '/assets/audio/paper_lanterns_alt.ogg',
+  observatory_bside: '/assets/audio/observatory_bside.mp3',
   tara_last_recording: null,
   ending_star: '/assets/audio/ending_star.m4a'
 };
@@ -299,6 +299,34 @@ class SoundEngineClass {
     tick();
     const interval = trackId === 'tara_last_recording' ? 950 : 620;
     this.musicTimer = window.setInterval(tick, interval);
+  }
+
+  getTrackProgress() {
+    if (!this.htmlAudio) return null;
+    const dur = Number.isFinite(this.htmlAudio.duration) && this.htmlAudio.duration > 0 ? this.htmlAudio.duration : null;
+    return {
+      currentTime: this.htmlAudio.currentTime || 0,
+      duration: dur,
+      ended: Boolean(this.htmlAudio.ended)
+    };
+  }
+
+  seekTrack(sec) {
+    if (!this.htmlAudio || !Number.isFinite(sec)) return;
+    try {
+      this.htmlAudio.currentTime = Math.max(0, sec);
+    } catch {
+      // Ignore seek before metadata is ready
+    }
+  }
+
+  setTrackWarp(warped) {
+    if (!this.htmlAudio) return;
+    try {
+      this.htmlAudio.playbackRate = warped ? 0.86 : 1.0;
+    } catch {
+      // Ignore playbackRate errors
+    }
   }
 
   stopTrackLoop() {
