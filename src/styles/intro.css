@@ -3,6 +3,25 @@
    ========================================================================== */
 
 .intro-stage {
+  /* Lock entry & 404 gate to the warm Stage-1 AfterBootOS /home theme regardless of saved stage */
+  --bg-desktop-top: #7aa3c4;
+  --bg-desktop-mid: #b9c5d3;
+  --bg-desktop-bot: #edd4b2;
+  --surface: #efe8d8;
+  --surface-alt: #f8f3e8;
+  --surface-deep: #dfd4be;
+  --ink: #2a2421;
+  --ink-muted: #695e56;
+  --accent: #c96e7a;
+  --accent-soft: #f2cfd3;
+  --accent-blue: #52749c;
+  --highlight-yellow: #f6e2a5;
+  --border-light: #fffaf0;
+  --border-dark: #8c7d6b;
+  --border-deep: #4c4138;
+  --titlebar-active: linear-gradient(90deg, #5c7c9e 0%, #9b7d8e 60%, #d4949c 100%);
+  --titlebar-ink: #fffaf4;
+
   position: fixed;
   inset: 0;
   z-index: 8700;
@@ -20,6 +39,17 @@
   padding: 44px 18px 28px;
   overflow: auto;
   transition: opacity 0.8s ease, filter 0.8s ease;
+}
+
+.intro-window .window-titlebar {
+  background: var(--titlebar-active);
+  color: var(--titlebar-ink);
+}
+
+.intro-window .retro-btn.primary {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: bold;
 }
 
 .intro-stage.exiting {

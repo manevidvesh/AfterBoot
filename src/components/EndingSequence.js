@@ -371,8 +371,145 @@ export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
   }, 6800);
 
   root.querySelector('#end-sit-btn').addEventListener('click', () => {
+    SoundEngine.playClick();
     footerEl.style.display = 'none';
+    msgEl.classList.add('is-fading-away');
+    window.setTimeout(() => {
+      msgEl.style.display = 'none';
+      startSkyCredits();
+    }, 850);
   });
+
+  const startSkyCredits = () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const screenEl = root.querySelector('.ending-sky-screen');
+    if (!screenEl) return;
+
+    const creditsRoot = document.createElement('div');
+    creditsRoot.className = 'credits-overlay';
+    creditsRoot.innerHTML = `
+      <div class="credits-black-bg" id="credits-black-bg"></div>
+      <div class="credits-track" id="credits-track">
+        <div class="credits-main" id="credits-main">
+          <div class="credits-block">
+            <h1 class="credits-title">AFTERBOOT</h1>
+            <div class="credits-subtitle">Some memories never log out.</div>
+          </div>
+
+          <div class="credits-divider"></div>
+
+          <div class="credits-block">
+            <div class="credits-role">A GAME BY</div>
+            <div class="credits-studio">C@talyst</div>
+            <div class="credits-names">
+              <div>Sreeja Palakurthi</div>
+              <div>Mane Vidyesh</div>
+              <div>Sai Varshini Mudu</div>
+            </div>
+          </div>
+
+          <div class="credits-divider"></div>
+
+          <div class="credits-block">
+            <div class="credits-role">CODED BY</div>
+            <div class="credits-names">
+              <div>Antigravity :)</div>
+            </div>
+          </div>
+
+          <div class="credits-divider"></div>
+
+          <div class="credits-block">
+            <div class="credits-role">SPECIAL THANKS</div>
+            <div class="credits-thanks">
+              <p>To the memories that inspired this story.</p>
+              <p>To the little moments that make ordinary days unforgettable.</p>
+              <p>To everyone who believes there&apos;s always something worth remembering.</p>
+              <p class="credits-thanks-note">And, of course, to Ctrl + Z — for being there when nothing else worked.</p>
+            </div>
+          </div>
+
+          <div class="credits-divider"></div>
+
+          <div class="credits-block">
+            <div class="credits-role">PRODUCED BY</div>
+            <div class="credits-names">
+              <div>No Budget</div>
+            </div>
+          </div>
+
+          <div class="credits-divider"></div>
+
+          <div class="credits-block">
+            <div class="credits-thankyou">THANK YOU FOR PLAYING.</div>
+          </div>
+        </div>
+
+        <div class="credits-final-spacer"></div>
+
+        <div class="credits-final-wrap" id="credits-final-wrap">
+          <div class="credits-final-line">Cherish the people you love.</div>
+          <div class="credits-final-actions" id="credits-final-actions">
+            <a href="/" class="ending-btn credits-home-btn" style="text-decoration:none;">Go Home (/)</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    screenEl.appendChild(creditsRoot);
+
+    const track = creditsRoot.querySelector('#credits-track');
+    const mainBlock = creditsRoot.querySelector('#credits-main');
+    const finalWrap = creditsRoot.querySelector('#credits-final-wrap');
+    const blackBg = creditsRoot.querySelector('#credits-black-bg');
+    const finalActions = creditsRoot.querySelector('#credits-final-actions');
+
+    if (reducedMotion) {
+      mainBlock.style.display = 'none';
+      track.style.position = 'relative';
+      track.style.transform = 'none';
+      blackBg.classList.add('is-black');
+      finalActions.classList.add('is-visible');
+      return;
+    }
+
+    let y = window.innerHeight + 24;
+    let lastNow = performance.now();
+    let settled = false;
+    track.style.transform = `translate3d(-50%, ${y}px, 0)`;
+
+    const scrollStep = (now) => {
+      if (!document.body.contains(track) || settled) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+
+      // Slow, gentle cinema roll (~44 px/sec)
+      y -= 44 * dt;
+      track.style.transform = `translate3d(-50%, ${y}px, 0)`;
+
+      const finalCenter = y + finalWrap.offsetTop + finalWrap.offsetHeight / 2;
+      const viewportCenter = window.innerHeight * 0.5;
+
+      if (finalCenter <= viewportCenter) {
+        settled = true;
+        const lockedY = viewportCenter - (finalWrap.offsetTop + finalWrap.offsetHeight / 2);
+        track.style.transform = `translate3d(-50%, ${lockedY}px, 0)`;
+
+        // Hide earlier credits cleanly, fade starry background slowly to pure black, then show Go Home (/)
+        mainBlock.classList.add('is-hidden');
+        blackBg.classList.add('is-black');
+        window.setTimeout(() => {
+          if (animId) cancelAnimationFrame(animId);
+          finalActions.classList.add('is-visible');
+        }, 2100);
+        return;
+      }
+
+      requestAnimationFrame(scrollStep);
+    };
+
+    requestAnimationFrame(scrollStep);
+  };
 
   root.querySelector('#end-desktop-btn').addEventListener('click', () => {
     cancelAnimationFrame(animId);

@@ -259,6 +259,11 @@
   gap: 16px;
   margin-bottom: 36px;
   padding: 0 20px;
+  transition: opacity 0.8s ease;
+}
+
+.ending-messages.is-fading-away {
+  opacity: 0;
 }
 
 .ending-msg-line {
@@ -306,6 +311,177 @@
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cinema End Credits Over Starry Sky -> Slow Fade to Black */
+.credits-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8300;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.credits-black-bg {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  transition: opacity 2.6s ease;
+  pointer-events: none;
+}
+
+.credits-black-bg.is-black {
+  opacity: 1;
+}
+
+.credits-track {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate3d(-50%, 100vh, 0);
+  width: min(560px, 90vw);
+  text-align: center;
+  color: #f4ece0;
+  z-index: 2;
+  will-change: transform;
+}
+
+.credits-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  transition: opacity 1.1s ease;
+}
+
+.credits-main.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.credits-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.credits-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 5vw, 42px);
+  letter-spacing: 8px;
+  color: #fff8eb;
+  text-shadow: 0 2px 24px rgba(243, 200, 130, 0.35);
+}
+
+.credits-subtitle {
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 16px;
+  color: #cbd8ee;
+}
+
+.credits-divider {
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 199, 136, 0.55), transparent);
+}
+
+.credits-role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3.2px;
+  color: #e8c788;
+}
+
+.credits-studio {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 3.8vw, 30px);
+  letter-spacing: 4px;
+  font-weight: bold;
+  color: #fffaf0;
+  margin-bottom: 4px;
+}
+
+.credits-names {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-hand);
+  font-size: 18px;
+  color: #e9eef7;
+  line-height: 1.5;
+}
+
+.credits-thanks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-hand);
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: #dce5f5;
+  max-width: 460px;
+}
+
+.credits-thanks p {
+  margin: 0;
+}
+
+.credits-thanks-note {
+  margin-top: 4px !important;
+  color: #c5d1e6;
+  font-style: italic;
+}
+
+.credits-thankyou {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 4px;
+  color: #f6e2a5;
+}
+
+.credits-final-spacer {
+  height: 36vh;
+}
+
+.credits-final-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 16px;
+}
+
+.credits-final-line {
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 4vw, 30px);
+  letter-spacing: 0.8px;
+  color: #fffaf0;
+  text-shadow: 0 2px 24px rgba(246, 226, 165, 0.28);
+}
+
+.credits-final-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+
+.credits-final-actions.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.credits-home-btn {
+  display: inline-block;
+  padding: 10px 22px;
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
 /* Sudden Ghostly "404 ERROR" Warning During Computer Boot Cutscene */
