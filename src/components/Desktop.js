@@ -53,7 +53,8 @@ export class Desktop {
     const tree = this.getTree();
     const state = this.getState();
 
-    renderDesktopWallpaper(this.wallpaperCanvas, state.stage);
+    const songSolved = Boolean(state.completedPuzzles?.includes('song_id'));
+    renderDesktopWallpaper(this.wallpaperCanvas, state.stage, songSolved);
 
     // Contextual Sticky Note text evolves quietly with stage
     const stickyNotes = {

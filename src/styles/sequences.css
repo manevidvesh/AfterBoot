@@ -169,9 +169,32 @@
   border-top: 1px solid #2a3959;
 }
 
-/* CRT Shutdown Line */
+/* CRT Shutdown Safe Message & Collapse Line */
 .crt-shutdown-screen {
   background: #040508;
+}
+
+.shutdown-safe-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.shutdown-safe-text {
+  font-family: var(--font-mono);
+  font-size: clamp(16px, 3vw, 24px);
+  line-height: 1.6;
+  letter-spacing: 2px;
+  color: #e8a75d;
+  text-shadow: 0 0 12px rgba(232, 167, 93, 0.35);
+  animation: fadeUp 0.7s ease forwards;
+}
+
+.shutdown-safe-text.is-farewell {
+  color: #f3e8d2;
+  letter-spacing: 3px;
 }
 
 .crt-collapse-line {

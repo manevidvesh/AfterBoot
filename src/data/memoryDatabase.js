@@ -3,6 +3,19 @@
 // ============================================================================
 
 export const DOCUMENTS = {
+  recycle_echo_doc: {
+    id: 'recycle_echo_doc',
+    title: 'unsent_echo.tmp',
+    date: 'OCT 23, 2004',
+    author: 'Archive Buffer',
+    content: `[TEMPORARY BUFFER — RECYCLE BIN]
+
+Oct 23, 2004 — 07:42 PM
+Tara: "Made it home before the downpour. Don't forget your sweater on the chair, Astronomer."
+
+[This temporary file was never moved to permanent storage.]`
+  },
+
   dhruv_notes: {
     id: 'dhruv_notes',
     title: 'dhruv_notes.txt',

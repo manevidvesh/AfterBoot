@@ -6,6 +6,11 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
   const taraUnlocked = state.unlockedFolders.includes('tara') || state.stage >= 2;
   const forgottenVisible = state.stage >= 4 || state.unlockedFolders.includes('forgotten');
   const lastMemoryVisible = state.stage >= 6 || state.unlockedFolders.includes('last_memory');
+  const trashEchoVisible =
+    state.completedPuzzles.includes('song_id') &&
+    state.stage >= 4 &&
+    state.stage < 6 &&
+    !state.trashEchoViewed;
 
   const nodes = {
     desktop: {
@@ -194,9 +199,10 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       kind: 'folder',
       parent: 'desktop',
       icon: 'trash',
-      children: ['doc_unsent']
+      children: ['doc_unsent', ...(trashEchoVisible ? ['doc_recycle_echo'] : [])]
     },
     doc_unsent: { id: 'doc_unsent', name: 'unsent_apology.txt', kind: 'doc', docId: 'unsent_draft', icon: 'note' },
+    doc_recycle_echo: { id: 'doc_recycle_echo', name: 'unsent_echo.tmp', kind: 'doc', docId: 'recycle_echo_doc', icon: 'note' },
 
     // Internet Classic Games Folder
     games: {

@@ -31,6 +31,10 @@ export function createInitialState(preserveAudio = null) {
     viewedMemories: [],
     discoveredFiles: [],
     weirdEventsSeen: [],
+    anomaliesTriggered: [],
+    systemLog: [],
+    fileScrollPositions: {},
+    trashEchoViewed: false,
     renamedGroceryFile: false,
     iconsShuffled: false,
     chatHistory: [
@@ -95,6 +99,13 @@ function sanitizeLoadedState(raw) {
     viewedMemories: sanitizeArray(raw.viewedMemories, []),
     discoveredFiles: sanitizeArray(raw.discoveredFiles, []),
     weirdEventsSeen: sanitizeArray(raw.weirdEventsSeen, []),
+    anomaliesTriggered: sanitizeArray(raw.anomaliesTriggered, []),
+    systemLog: sanitizeArray(raw.systemLog, []),
+    fileScrollPositions:
+      raw.fileScrollPositions && typeof raw.fileScrollPositions === 'object' && !Array.isArray(raw.fileScrollPositions)
+        ? raw.fileScrollPositions
+        : {},
+    trashEchoViewed: Boolean(raw.trashEchoViewed),
     renamedGroceryFile: Boolean(raw.renamedGroceryFile),
     iconsShuffled: Boolean(raw.iconsShuffled),
     chatHistory: chatList.length ? chatList : base.chatHistory,

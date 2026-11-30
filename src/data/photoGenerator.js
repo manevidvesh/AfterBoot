@@ -407,48 +407,81 @@ export function renderPhotoToCanvas(canvas, photoId, alternate = false) {
   if (meta) drawDateStamp(ctx, w, h, meta.stamp);
 }
 
-export function renderDesktopWallpaper(canvas, stage) {
+export function renderDesktopWallpaper(canvas, stage, songSolved = false) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  // Sky gradient depends on stage
+  // Sky gradient evolves across story milestones
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  if (stage <= 2) {
-    grad.addColorStop(0, '#74a2c7');
-    grad.addColorStop(0.6, '#c8ced9');
-    grad.addColorStop(1, '#f0d7b4');
-  } else if (stage === 3) {
-    grad.addColorStop(0, '#5a799e');
-    grad.addColorStop(0.65, '#9ea9be');
-    grad.addColorStop(1, '#d8c0af');
+  if (stage <= 1) {
+    // Stage 1: Initial warm sunset
+    grad.addColorStop(0, '#c87e74');
+    grad.addColorStop(0.55, '#e8ae87');
+    grad.addColorStop(1, '#f5d6a6');
+  } else if (stage === 2) {
+    // Stage 2 (TARA unlocked): Slightly warmer golden tones
+    grad.addColorStop(0, '#d88f68');
+    grad.addColorStop(0.52, '#f2c388');
+    grad.addColorStop(1, '#fbe4b2');
+  } else if (stage === 3 && !songSolved) {
+    // Stage 3 (before Paper Lanterns): Sunset gradually fading
+    grad.addColorStop(0, '#6e86a6');
+    grad.addColorStop(0.62, '#b0b4c2');
+    grad.addColorStop(1, '#dec5b4');
+  } else if (stage <= 5) {
+    // Stage 4-5 (Paper Lanterns restored / FORGOTTEN discovered): Cold blue twilight
+    grad.addColorStop(0, '#19253b');
+    grad.addColorStop(0.62, '#2d3d59');
+    grad.addColorStop(1, '#445069');
   } else {
-    grad.addColorStop(0, '#1c263b');
-    grad.addColorStop(0.65, '#384359');
-    grad.addColorStop(1, '#4f4e5c');
+    // Stage 6+ (THE_LAST_MEMORY): Calm night sky
+    grad.addColorStop(0, '#091122');
+    grad.addColorStop(0.6, '#13213c');
+    grad.addColorStop(1, '#1e3052');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Distant stars in later stages
-  if (stage >= 4) {
-    ctx.fillStyle = 'rgba(235, 240, 255, 0.55)';
-    for (let i = 0; i < 40; i++) {
-      ctx.fillRect((i * 71) % w, (i * 43) % (h * 0.6), 2, 2);
+  // Subtle low sun glow during early warm sunset stages
+  if (stage <= 2) {
+    const sunGlow = ctx.createRadialGradient(w * 0.35, h - 118, 6, w * 0.35, h - 118, 120);
+    sunGlow.addColorStop(0, stage === 2 ? 'rgba(255, 240, 188, 0.72)' : 'rgba(255, 224, 175, 0.52)');
+    sunGlow.addColorStop(1, 'rgba(255, 224, 175, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Stars emerge in cold twilight & calm night sky
+  if (stage >= 4 || songSolved) {
+    const starAlpha = stage >= 6 ? 0.78 : 0.45;
+    ctx.fillStyle = `rgba(235, 242, 255, ${starAlpha})`;
+    for (let i = 0; i < 46; i++) {
+      const sz = stage >= 6 && i % 7 === 0 ? 2.2 : 1.5;
+      ctx.fillRect((i * 71) % w, (i * 43) % (h * 0.58), sz, sz);
+    }
+    if (stage >= 6) {
+      const vega = ctx.createRadialGradient(w * 0.5, h * 0.24, 1, w * 0.5, h * 0.24, 22);
+      vega.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+      vega.addColorStop(1, 'rgba(255, 248, 220, 0)');
+      ctx.fillStyle = vega;
+      ctx.fillRect(w * 0.5 - 24, h * 0.24 - 24, 48, 48);
+      ctx.fillStyle = '#fff9df';
+      ctx.fillRect(w * 0.5 - 1.5, h * 0.24 - 1.5, 3, 3);
     }
   }
 
   // Soft pixel clouds
-  ctx.fillStyle = stage <= 3 ? 'rgba(255, 250, 242, 0.5)' : 'rgba(130, 142, 170, 0.22)';
+  ctx.fillStyle = stage <= 3 && !songSolved ? 'rgba(255, 248, 238, 0.44)' : 'rgba(130, 145, 175, 0.18)';
   for (const [cx, cy, cw] of [[90, 95, 130], [340, 68, 170], [560, 120, 110]]) {
     ctx.fillRect(cx, cy, cw, 18);
     ctx.fillRect(cx + 22, cy - 12, cw - 44, 14);
   }
 
-  // Rolling quiet hills at bottom
-  ctx.fillStyle = stage <= 3 ? '#88a18c' : '#263038';
+  // Distant hill crest
+  ctx.fillStyle = stage <= 3 && !songSolved ? '#7b8c7d' : stage <= 5 ? '#24303e' : '#121b2c';
   ctx.beginPath();
   ctx.moveTo(0, h - 90);
   ctx.quadraticCurveTo(w * 0.35, h - 140, w, h - 76);
@@ -457,7 +490,25 @@ export function renderDesktopWallpaper(canvas, stage) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = stage <= 3 ? '#6d8876' : '#1b222a';
+  // Two small silhouettes sitting on the distant hill; only one remains after Paper Lanterns
+  const hillX = w * 0.35;
+  const hillY = h - 114;
+  ctx.fillStyle = stage <= 3 && !songSolved ? '#3c3a40' : '#0b101b';
+  // Left silhouette (Dhruv)
+  ctx.fillRect(hillX - 11, hillY - 12, 6, 12);
+  ctx.beginPath();
+  ctx.arc(hillX - 8, hillY - 15, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Right silhouette (Tara — subtly gone after Paper Lanterns)
+  if (!songSolved && stage < 4) {
+    ctx.fillRect(hillX + 1, hillY - 11, 6, 11);
+    ctx.beginPath();
+    ctx.arc(hillX + 4, hillY - 14, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Foreground hill
+  ctx.fillStyle = stage <= 3 && !songSolved ? '#5f7667' : stage <= 5 ? '#1a232e' : '#0b1220';
   ctx.beginPath();
   ctx.moveTo(0, h - 42);
   ctx.quadraticCurveTo(w * 0.65, h - 108, w, h - 55);

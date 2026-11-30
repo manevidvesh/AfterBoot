@@ -22,6 +22,8 @@ class SoundEngineClass {
     this.musicTimer = null;
     this.ambientOsc = null;
     this.ambientGain = null;
+    this.rainSource = null;
+    this.rainGain = null;
     this.htmlAudio = null;
     this.currentTrackId = null;
   }
@@ -53,6 +55,9 @@ class SoundEngineClass {
   setMuted(muted) {
     this.muted = Boolean(muted);
     this.setVolume(this.volume);
+    if (this.muted) {
+      this.stopRainAmbience();
+    }
   }
 
   _tone(freq, duration = 0.12, type = 'sine', gainVal = 0.15, delay = 0) {
@@ -177,6 +182,66 @@ class SoundEngineClass {
   stopAmbient() {
     if (this.ambientGain && this.ctx) {
       this.ambientGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.25);
+    }
+    this.stopRainAmbience();
+  }
+
+  startRainAmbience() {
+    this.init();
+    if (!this.ctx || !this.master || this.muted || this.rainSource) return;
+    try {
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.03 * white) / 1.03;
+        data[i] = lastOut * 1.8;
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 950;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.0001;
+      gain.gain.setTargetAtTime(0.05, this.ctx.currentTime, 0.45);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      src.start();
+
+      this.rainSource = src;
+      this.rainGain = gain;
+    } catch {
+      // Ignore Web Audio errors cleanly
+    }
+  }
+
+  stopRainAmbience() {
+    if (this.rainSource) {
+      try {
+        if (this.rainGain && this.ctx) {
+          this.rainGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.15);
+        }
+        const s = this.rainSource;
+        window.setTimeout(() => {
+          try {
+            s.stop();
+          } catch {
+            // Already stopped
+          }
+        }, 200);
+      } catch {
+        // Ignore cleanup errors
+      }
+      this.rainSource = null;
+      this.rainGain = null;
     }
   }
 

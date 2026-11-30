@@ -164,11 +164,33 @@ export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, 
 }
 
 export function mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom }) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   root.innerHTML = `
     <div class="sequence-screen crt-shutdown-screen">
-      <div class="crt-collapse-line"></div>
+      <div class="shutdown-safe-screen" id="shutdown-safe-screen">
+        <div class="shutdown-safe-text" id="shutdown-safe-text">
+          IT IS NOW SAFE TO TURN OFF<br>YOUR COMPUTER.
+        </div>
+      </div>
     </div>
   `;
+
+  const textEl = root.querySelector('#shutdown-safe-text');
+  const screenEl = root.querySelector('#shutdown-safe-screen');
+
+  window.setTimeout(() => {
+    if (textEl) {
+      textEl.classList.add('is-farewell');
+      textEl.textContent = 'TAKE CARE, ASTRONOMER.';
+    }
+  }, reducedMotion ? 550 : 1850);
+
+  window.setTimeout(() => {
+    if (screenEl) {
+      screenEl.outerHTML = '<div class="crt-collapse-line"></div>';
+    }
+  }, reducedMotion ? 1100 : 3650);
 
   window.setTimeout(() => {
     mountWalkToWindowCutscene(root, {
@@ -176,7 +198,7 @@ export function mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom 
         mountNightSkyScene(root, { onBackToDesktop, onExploreRoom });
       }
     });
-  }, 1550);
+  }, reducedMotion ? 1450 : 5150);
 }
 
 export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {

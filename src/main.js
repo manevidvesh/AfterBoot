@@ -25,6 +25,7 @@ import { renderTextViewer } from './components/TextViewer.js';
 import { renderChatApp } from './components/ChatApp.js';
 import { renderMusicPlayer } from './components/MusicPlayer.js';
 import { renderPhotoViewer } from './components/PhotoViewer.js';
+import { Screensaver } from './components/Screensaver.js';
 import {
   renderMemoryTimeline,
   renderFinalPhrasePuzzle,
@@ -66,9 +67,30 @@ let storyEngine = null;
 let weirdnessEngine = null;
 let playerController = null;
 let envEvents = null;
+let screensaver = null;
+let musicPlaying = false;
 
 function persist() {
   SaveSystem.save(state);
+}
+
+function appendSystemLog(entryText) {
+  if (!entryText) return;
+  if (!Array.isArray(state.systemLog)) state.systemLog = [];
+  if (!state.systemLog.includes(entryText)) {
+    state.systemLog.push(entryText);
+    persist();
+    if (winMgr) winMgr.rerenderWindow('app_timeline');
+  }
+}
+
+function recordAnomaly(id) {
+  if (!id) return;
+  if (!Array.isArray(state.anomaliesTriggered)) state.anomaliesTriggered = [];
+  if (!state.anomaliesTriggered.includes(id)) {
+    state.anomaliesTriggered.push(id);
+    persist();
+  }
 }
 
 const commandManager = new CommandManager(commandHudRoot, state, persist);
@@ -95,7 +117,25 @@ function openDocumentWindow(docId, fileNameOverride) {
     title: `📝 ${fileNameOverride || docId}`,
     width: 480,
     height: 360,
-    render: (body, winApi) => renderTextViewer(body, winApi, { docId, fileNameOverride })
+    render: (body, winApi) =>
+      renderTextViewer(body, winApi, {
+        docId,
+        fileNameOverride,
+        getState: () => state,
+        onSaveScrollPos: (id, pos) => {
+          if (!state.fileScrollPositions || typeof state.fileScrollPositions !== 'object') {
+            state.fileScrollPositions = {};
+          }
+          state.fileScrollPositions[id] = pos;
+          persist();
+        },
+        onTriggerAnomaly: recordAnomaly,
+        onCloseRecycleEcho: () => {
+          state.trashEchoViewed = true;
+          notifyFsChanged();
+          persist();
+        }
+      })
   });
 }
 
@@ -106,9 +146,18 @@ function notifyFsChanged() {
 function openExplorerWindow(folderId = 'desktop') {
   const tree = getTree();
   const node = tree[folderId];
+  if (folderId === 'tara' && state.unlockedFolders.includes('tara')) {
+    appendSystemLog('User opened TARA.');
+  }
   if (folderId === 'our_songs') state.musicPlayedOnce = true;
-  if (folderId === 'forgotten') state.forgottenOpened = true;
-  if (folderId === 'last_memory') state.lastMemoryOpened = true;
+  if (folderId === 'forgotten') {
+    state.forgottenOpened = true;
+    appendSystemLog('User accessed FORGOTTEN.');
+  }
+  if (folderId === 'last_memory') {
+    state.lastMemoryOpened = true;
+    SoundEngine.stopAmbient();
+  }
   if (node) storyEngine.onOpenedFolder(folderId);
   commandManager.syncWithStoryState();
 
@@ -124,9 +173,18 @@ function openExplorerWindow(folderId = 'desktop') {
         getState: () => state,
         onOpenNode: (item, isLeaf) => {
           if (!isLeaf) {
+            if (item.id === 'tara' && state.unlockedFolders.includes('tara')) {
+              appendSystemLog('User opened TARA.');
+            }
             if (item.id === 'our_songs') state.musicPlayedOnce = true;
-            if (item.id === 'forgotten') state.forgottenOpened = true;
-            if (item.id === 'last_memory') state.lastMemoryOpened = true;
+            if (item.id === 'forgotten') {
+              state.forgottenOpened = true;
+              appendSystemLog('User accessed FORGOTTEN.');
+            }
+            if (item.id === 'last_memory') {
+              state.lastMemoryOpened = true;
+              SoundEngine.stopAmbient();
+            }
             storyEngine.onOpenedFolder(item.id);
             commandManager.syncWithStoryState();
             return;
@@ -135,6 +193,7 @@ function openExplorerWindow(folderId = 'desktop') {
         },
         onSolvedPassword: () => {
           storyEngine.onPuzzleSolved('tara_password');
+          appendSystemLog('User opened TARA.');
           commandManager.syncWithStoryState();
           desktop.render();
           notifyFsChanged();
@@ -156,6 +215,7 @@ function openChatWindow() {
         chatEngine,
         getState: () => state,
         anomalyBannerText: chatBannerOverride,
+        onTriggerAnomaly: recordAnomaly,
         onChatUpdated: () => {
           commandManager.syncWithStoryState();
           persist();
@@ -179,10 +239,20 @@ function openMusicWindow(initialTrackId = null) {
         onWeirdBackwardsRef: (fn) => {
           musicBackwardsHook = fn;
         },
+        onPlayingChange: (isPlaying) => {
+          musicPlaying = Boolean(isPlaying);
+        },
+        onPlayedTrack: (trackId) => {
+          if (trackId === 'paper_lanterns' || trackId === 'corrupted_track') {
+            appendSystemLog('User played Paper Lanterns.');
+          }
+        },
         onSolvedSongId: () => {
           storyEngine.onPuzzleSolved('song_id');
+          appendSystemLog('User played Paper Lanterns.');
           commandManager.syncWithStoryState();
           desktop.render();
+          notifyFsChanged();
           persist();
         }
       })
@@ -205,11 +275,15 @@ function openPhotoWindow(initialPhotoId = 'yellow_umbrella', openPuzzle = false)
         },
         onViewedPhoto: (memId) => {
           storyEngine.markViewedMemory(memId);
+          if (memId === 'photo_yellow_umbrella') {
+            appendSystemLog('User viewed yellow_umbrella.pic.');
+          }
           commandManager.syncWithStoryState();
           persist();
         },
         onSolvedPhotoPuzzle: () => {
           storyEngine.onPuzzleSolved('photo_reconstruct');
+          appendSystemLog('User restored archived photo.');
           commandManager.syncWithStoryState();
           desktop.render();
           notifyFsChanged();
@@ -219,13 +293,13 @@ function openPhotoWindow(initialPhotoId = 'yellow_umbrella', openPuzzle = false)
   });
 }
 
-function openTimelineWindow() {
+function openTimelineWindow(initialTab = 'checklist') {
   winMgr.openWindow({
     id: 'app_timeline',
-    title: '❓ Memory Progress & Clues',
-    width: 450,
-    height: 350,
-    render: (body, winApi) => renderMemoryTimeline(body, winApi, { getState: () => state })
+    title: initialTab === 'log' ? '📄 SYSTEM.LOG' : '❓ Memory Progress & Clues',
+    width: 460,
+    height: 365,
+    render: (body, winApi) => renderMemoryTimeline(body, winApi, { getState: () => state, initialTab })
   });
 }
 
@@ -240,6 +314,7 @@ function openFinalPhraseWindow() {
         getState: () => state,
         onSolvedPhrase: () => {
           storyEngine.onPuzzleSolved('final_phrase');
+          appendSystemLog('User restored archived recording key.');
           commandManager.syncWithStoryState();
           desktop.render();
           notifyFsChanged();
@@ -254,7 +329,7 @@ function openSettingsWindow() {
     id: 'app_settings',
     title: '⚙ System & Save Settings',
     width: 420,
-    height: 300,
+    height: 325,
     render: (body, winApi) =>
       renderSettingsWindow(body, winApi, {
         getState: () => state,
@@ -269,6 +344,9 @@ function openSettingsWindow() {
           SoundEngine.setMuted(state.muted);
           taskbar.render();
           persist();
+        },
+        onOpenSystemLog: () => {
+          openTimelineWindow('log');
         },
         onResetGame: () => {
           resetEntireGame();
@@ -308,6 +386,11 @@ function openGameWindow(gameId) {
 function stopActiveLoops() {
   if (weirdnessEngine) weirdnessEngine.stop();
   if (envEvents) envEvents.stop();
+  if (screensaver) {
+    screensaver.stop();
+    screensaver = null;
+  }
+  musicPlaying = false;
   if (playerController) {
     playerController.unmount();
     playerController = null;
@@ -421,97 +504,22 @@ function handleWeirdnessEvent(ev) {
     case 'toast':
       notifications.push({ title: ev.title, message: ev.message, weird: true });
       break;
-    case 'repeat_toast':
-      [0, 1400, 2800].forEach((d) => {
-        window.setTimeout(() => {
-          if (state.stage < 7) {
-            notifications.push({ title: ev.title, message: ev.message, weird: true, duration: 3000 });
-          }
-        }, d);
-      });
-      break;
     case 'clock_glitch':
-      taskbar.flashClock(ev.glitchTexts[Math.floor(Math.random() * ev.glitchTexts.length)], 1600);
+      if (taskbar && ev.text) {
+        taskbar.flashClock(ev.text, 2200);
+      }
       break;
-    case 'wallpaper_blink':
-      desktop.flashWallpaper(240);
-      break;
-    case 'ghost_cursor':
-      desktop.nudgeGhostCursor();
-      break;
-    case 'phantom_folder':
-      weirdFlags.phantomFolderVisible = true;
-      desktop.render();
-      window.setTimeout(() => {
-        weirdFlags.phantomFolderVisible = false;
-        if (desktop) desktop.render();
-      }, 4500);
-      break;
-    case 'brief_last_recording':
-      weirdFlags.briefLastRecording = true;
-      notifyFsChanged();
-      window.setTimeout(() => {
-        weirdFlags.briefLastRecording = false;
-        notifyFsChanged();
-      }, 3600);
-      break;
-    case 'chat_banner_flash':
-      chatBannerOverride = ev.message;
-      winMgr.rerenderWindow('app_chat');
-      window.setTimeout(() => {
-        chatBannerOverride = null;
-        winMgr.rerenderWindow('app_chat');
-      }, 3600);
-      break;
-    case 'rename_grocery':
-      state.renamedGroceryFile = true;
-      notifyFsChanged();
-      persist();
-      break;
-    case 'backwards_progress':
-      if (musicBackwardsHook) musicBackwardsHook();
-      break;
-    case 'photo_blink':
-      if (photoBlinkHook) photoBlinkHook();
-      break;
-    case 'self_open_photo':
-      notifications.push({
-        title: 'Photo Album',
-        message: 'Look at this one again.',
-        weird: true
-      });
-      openPhotoWindow('bench_at_dusk', false);
-      break;
-    case 'shuffle_icons':
-      state.iconsShuffled = true;
-      desktop.render();
-      persist();
-      break;
-    case 'crt_tear':
-      flashGlitch('glitch-tear', 240);
-      glitchEngine.triggerMicroGlitch({ rgb: true, bands: true, staticBurst: true, tear: true, duration: 260 });
-      winMgr.flickerActiveWindow();
-      break;
-    case 'ghost_whisper': {
-      SoundEngine.playError();
-      flashGlitch('glitch-tear', 300);
-      const ov = document.createElement('div');
-      ov.className = 'desktop-ghost-whisper';
-      ov.textContent = ev.line || 'I NEVER LOGGED OUT.';
-      document.body.appendChild(ov);
-      window.setTimeout(() => ov.classList.add('is-visible'), 20);
-      window.setTimeout(() => {
-        ov.classList.remove('is-visible');
-        window.setTimeout(() => ov.remove(), 450);
-      }, 1150);
-      break;
-    }
   }
   persist();
 }
 
 function mountRoomEnvironment() {
   if (weirdnessEngine) weirdnessEngine.stop();
+  if (screensaver) {
+    screensaver.stop();
+    screensaver = null;
+  }
+  musicPlaying = false;
   SoundEngine.stopTrackLoop();
   state.inRoom = true;
   persist();
@@ -583,10 +591,15 @@ function mountDesktopEnvironment() {
   storyEngine = new StoryEngine(
     state,
     () => {
-      SoundEngine.updateAmbient(state.stage);
+      if (state.stage >= 6) {
+        SoundEngine.stopAmbient();
+      } else {
+        SoundEngine.updateAmbient(state.stage);
+      }
       glitchEngine.setIntensityForStage(state.stage);
       if (desktop) desktop.render();
       if (taskbar) taskbar.render();
+      if (weirdnessEngine) weirdnessEngine.onStageReached(state.stage);
       commandManager.syncWithStoryState();
       persist();
     },
@@ -645,13 +658,34 @@ function mountDesktopEnvironment() {
     }
   });
 
-  SoundEngine.updateAmbient(state.stage);
+  if (state.stage >= 6) {
+    SoundEngine.stopAmbient();
+  } else {
+    SoundEngine.updateAmbient(state.stage);
+  }
   commandManager.syncWithStoryState();
+
+  if (state.systemLog && state.systemLog.length > 0 && state.stage >= 2) {
+    appendSystemLog('User returned to desktop.');
+  }
 
   weirdnessEngine = new WeirdnessEngine(state, {
     onExecute: handleWeirdnessEvent
   });
   weirdnessEngine.start();
+
+  screensaver = new Screensaver({
+    getState: () => state,
+    canActivate: () => {
+      if (state.inRoom || state.stage >= 7 || musicPlaying) return false;
+      // Never interrupt an active puzzle input or tile grid
+      const hasActivePuzzle = Boolean(
+        document.querySelector('#tara-pw-input, #song-id-input, #tile-grid, #final-phrase-input:not(:disabled)')
+      );
+      return !hasActivePuzzle;
+    }
+  });
+  screensaver.start();
 
   if (!envEvents) {
     envEvents = new EnvironmentEvents(state, commandManager, {

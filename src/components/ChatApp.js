@@ -13,7 +13,7 @@ const SUGGESTION_CHIPS = [
   'Look at the stars'
 ];
 
-export function renderChatApp(container, winApi, { chatEngine, getState, onChatUpdated, anomalyBannerText }) {
+export function renderChatApp(container, winApi, { chatEngine, getState, onChatUpdated, onTriggerAnomaly, anomalyBannerText }) {
   const state = getState();
   const taraUnlocked = state.unlockedFolders.includes('tara') || state.stage >= 2;
 
@@ -135,4 +135,28 @@ export function renderChatApp(container, winApi, { chatEngine, getState, onChatU
   });
 
   renderFeed();
+
+  // Deterministic anomaly: first visit after TARA unlocks briefly reveals "Hey Tara" draft before clearing
+  if (taraUnlocked && (!state.anomaliesTriggered || !state.anomaliesTriggered.includes('chat_hey_tara'))) {
+    if (onTriggerAnomaly) onTriggerAnomaly('chat_hey_tara');
+    inputEl.value = 'Hey Tara';
+    winApi.setStatus('Recovered unsent input...', `Stage ${state.stage}`);
+    let userEdited = false;
+    const onType = () => {
+      userEdited = true;
+      inputEl.removeEventListener('input', onType);
+    };
+    inputEl.addEventListener('input', onType);
+    window.setTimeout(() => {
+      if (!document.body.contains(inputEl)) return;
+      inputEl.removeEventListener('input', onType);
+      if (!userEdited && inputEl.value === 'Hey Tara') {
+        inputEl.value = '';
+      }
+      winApi.setStatus(
+        taraUnlocked ? 'Archive: FULL INDEX (2004)' : 'Archive: PARTIAL INDEX (Unlock TARA for full logs)',
+        `Stage ${getState().stage}`
+      );
+    }, 1600);
+  }
 }

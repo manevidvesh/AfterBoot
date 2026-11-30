@@ -179,6 +179,13 @@ export function renderPhotoViewer(container, winApi, {
     const canvas = content.querySelector('#photo-canvas');
     renderPhotoToCanvas(canvas, currentId, altFrame);
 
+    // Optional soft rain ambience associated with yellow_umbrella.pic before THE_LAST_MEMORY
+    if (currentId === 'yellow_umbrella' && s.stage < 6) {
+      SoundEngine.startRainAmbience();
+    } else {
+      SoundEngine.stopRainAmbience();
+    }
+
     content.querySelector('#pv-prev').addEventListener('click', () => {
       SoundEngine.playClick();
       const idx = available.indexOf(currentId);
@@ -195,4 +202,8 @@ export function renderPhotoViewer(container, winApi, {
   };
 
   renderUI();
+
+  return () => {
+    SoundEngine.stopRainAmbience();
+  };
 }

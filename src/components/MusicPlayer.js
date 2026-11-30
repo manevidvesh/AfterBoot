@@ -11,7 +11,9 @@ export function renderMusicPlayer(container, winApi, {
   initialTrackId,
   getState,
   onSolvedSongId,
-  onWeirdBackwardsRef
+  onWeirdBackwardsRef,
+  onPlayedTrack,
+  onPlayingChange
 }) {
   const state = getState();
   const visibleTracks = TRACKS.filter(
@@ -38,6 +40,7 @@ export function renderMusicPlayer(container, winApi, {
 
   const stopPlayback = () => {
     playing = false;
+    if (onPlayingChange) onPlayingChange(false);
     if (tickTimer) {
       clearInterval(tickTimer);
       tickTimer = null;
@@ -160,6 +163,8 @@ export function renderMusicPlayer(container, winApi, {
     const startPlayback = () => {
       if (playing) return;
       playing = true;
+      if (onPlayingChange) onPlayingChange(true);
+      if (onPlayedTrack) onPlayedTrack(currentTrack.id);
       SoundEngine.startTrackLoop(currentTrack.id, () => backwardsGlitch);
       if (tickTimer) clearInterval(tickTimer);
       tickTimer = window.setInterval(() => {
