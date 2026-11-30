@@ -275,6 +275,22 @@
   background: rgba(240, 212, 160, 0.35);
 }
 
+.room-whisper-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-hand);
+  font-size: 15px;
+  color: #e6decb;
+  background: rgba(12, 15, 22, 0.82);
+  padding: 8px 16px;
+  border: 1px solid rgba(232, 199, 136, 0.3);
+  pointer-events: none;
+  transition: opacity 1s ease;
+  z-index: 7400;
+}
+
 @media (hover: none) and (pointer: coarse), (max-width: 780px) {
   .touch-pad {
     display: grid;
@@ -295,6 +311,14 @@
     bottom: 164px;
     max-width: calc(100vw - 24px);
     text-align: center;
+  }
+  .room-whisper-toast {
+    bottom: 162px;
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    text-align: center;
+    font-size: 13.5px;
+    padding: 6px 12px;
   }
 }
 
