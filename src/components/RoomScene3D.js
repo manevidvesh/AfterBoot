@@ -444,17 +444,23 @@ export class RoomScene3D {
     this.hemi = new THREE.HemisphereLight('#b5c9ed', '#473427', 0.55);
     this.scene.add(this.hemi);
 
-    // Warm desk lamp light with clean soft shadows
-    this.deskLamp = new THREE.PointLight('#ffbf78', 3.0, 7.5, 1.4);
+    // Warm desk lamp light with crisp soft shadows
+    this.deskLamp = new THREE.PointLight('#ffbf78', 3.1, 8.2, 1.35);
     this.deskLamp.position.set(1.32, 1.65, -1.12);
     this.deskLamp.castShadow = true;
-    this.deskLamp.shadow.mapSize.set(1024, 1024);
-    this.deskLamp.shadow.bias = -0.0012;
-    this.deskLamp.shadow.radius = 3.5;
+    this.deskLamp.shadow.mapSize.set(2048, 2048);
+    this.deskLamp.shadow.bias = -0.0008;
+    this.deskLamp.shadow.normalBias = 0.015;
+    this.deskLamp.shadow.radius = 4;
     this.scene.add(this.deskLamp);
 
+    // Subtle cool moonlight rim directional light for 3D depth separation
+    this.rimLight = new THREE.DirectionalLight('#7ea8e8', 0.42);
+    this.rimLight.position.set(-4.2, 3.2, -3.5);
+    this.scene.add(this.rimLight);
+
     // Paper lantern warm accent
-    this.lanternLight = new THREE.PointLight('#ffd480', 1.6, 5.2, 1.5);
+    this.lanternLight = new THREE.PointLight('#ffd480', 1.75, 5.6, 1.45);
     this.lanternLight.position.set(3.15, 2.32, -1.36);
     this.scene.add(this.lanternLight);
 
@@ -503,10 +509,18 @@ export class RoomScene3D {
     leftWall.receiveShadow = true;
     this.scene.add(leftWall);
 
+    const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 5.75), trimMat);
+    leftTrim.position.set(-5.5, 0.07, 0.5);
+    this.scene.add(leftTrim);
+
     const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.6, 5.8), this.wallMat);
     rightWall.position.set(5.6, 1.8, 0.5);
     rightWall.receiveShadow = true;
     this.scene.add(rightWall);
+
+    const rightTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 5.75), trimMat);
+    rightTrim.position.set(5.5, 0.07, 0.5);
+    this.scene.add(rightTrim);
 
     // Cozy woven rug in center
     const rug = new THREE.Mesh(
@@ -533,6 +547,15 @@ export class RoomScene3D {
       cPanel.position.set(cx, 1.84, -2.18);
       this.scene.add(cPanel);
     });
+
+    // Curtain rod + brass finials above window
+    const curtainRod = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, 2.48, 10),
+      new THREE.MeshStandardMaterial({ color: '#c4a468', roughness: 0.42, metalness: 0.35 })
+    );
+    curtainRod.rotation.z = Math.PI / 2;
+    curtainRod.position.set(-3.2, 2.66, -2.16);
+    this.scene.add(curtainRod);
 
     this.windowMat = new THREE.MeshBasicMaterial({ map: this.textures.winTex });
     const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.26), this.windowMat);
@@ -677,6 +700,33 @@ export class RoomScene3D {
     mouse.position.set(0.52, 0.835, 0.3);
     deskGroup.add(mouse);
 
+    // Open notebook & pen on left corner of desk
+    const notebook = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.022, 0.24),
+      new THREE.MeshStandardMaterial({ color: '#f3ebd8', roughness: 0.9 })
+    );
+    notebook.position.set(-0.52, 0.82, 0.26);
+    notebook.rotation.y = 0.14;
+    deskGroup.add(notebook);
+
+    const pen = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.17, 8),
+      new THREE.MeshStandardMaterial({ color: '#3b5b88', roughness: 0.4 })
+    );
+    pen.rotation.z = Math.PI / 2;
+    pen.rotation.y = -0.35;
+    pen.position.set(-0.46, 0.84, 0.28);
+    deskGroup.add(pen);
+
+    // Coiled CRT cable behind monitor
+    const cord = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.015, 0.015, 0.42, 8),
+      darkPlastic
+    );
+    cord.rotation.z = Math.PI / 2;
+    cord.position.set(-0.34, 0.84, -0.35);
+    deskGroup.add(cord);
+
     // Desk Lamp
     const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 16), darkPlastic);
     lampBase.position.set(0.84, 0.83, -0.16);
@@ -807,7 +857,7 @@ export class RoomScene3D {
     clockLedFace.position.set(-1.46, 0.664, -1.335);
     this.scene.add(clockLedFace);
 
-    // Bookshelf, Books & Swaying Paper Lantern
+    // Bookshelf, Books, Small Potted Plant & Swaying Paper Lantern
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.96, 0.56), woodDark);
     shelf.position.set(3.15, 0.98, -1.45);
     shelf.castShadow = true;
@@ -823,6 +873,20 @@ export class RoomScene3D {
       this.scene.add(book);
     });
 
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.055, 0.11, 12),
+      new THREE.MeshStandardMaterial({ color: '#b8684b', roughness: 0.82 })
+    );
+    pot.position.set(3.54, 2.01, -1.36);
+    this.scene.add(pot);
+
+    const plant = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.085, 0),
+      new THREE.MeshStandardMaterial({ color: '#4c7a56', roughness: 0.78 })
+    );
+    plant.position.set(3.54, 2.11, -1.36);
+    this.scene.add(plant);
+
     this.lanternCord = new THREE.Mesh(
       new THREE.CylinderGeometry(0.008, 0.008, 0.9, 6),
       darkPlastic
@@ -837,19 +901,73 @@ export class RoomScene3D {
     this.lanternMesh.position.set(3.15, 2.15, -1.38);
     this.scene.add(this.lanternMesh);
 
-    // Cupboard & Yellow Umbrella
-    const cupboard = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.25, 1.4), woodDark);
-    cupboard.position.set(4.15, 1.125, 0.12);
-    cupboard.castShadow = true;
-    this.scene.add(cupboard);
+    // Wardrobe / Cupboard with Double Doors + Cleanly Placed Folded Yellow Umbrella (no clipping)
+    const cupboardGroup = new THREE.Group();
+    cupboardGroup.position.set(4.15, 0, 0.12);
 
-    const umbrella = new THREE.Mesh(
-      new THREE.ConeGeometry(0.15, 0.92, 16),
-      new THREE.MeshStandardMaterial({ color: '#edc44c', roughness: 0.55 })
+    const cupboardBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.22, 1.4), woodDark);
+    cupboardBody.position.y = 1.11;
+    cupboardBody.castShadow = true;
+    cupboardBody.receiveShadow = true;
+    cupboardGroup.add(cupboardBody);
+
+    const cupboardCrown = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.07, 1.48), woodDark);
+    cupboardCrown.position.y = 2.25;
+    cupboardGroup.add(cupboardCrown);
+
+    const brassMat = new THREE.MeshStandardMaterial({ color: '#d8b468', roughness: 0.35, metalness: 0.5 });
+    [-0.35, 0.35].forEach((dz) => {
+      const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.02, 0.64), woodMed);
+      doorPanel.position.set(-0.48, 1.11, dz);
+      cupboardGroup.add(doorPanel);
+
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.025), brassMat);
+      handle.position.set(-0.505, 1.12, dz > 0 ? 0.08 : -0.08);
+      cupboardGroup.add(handle);
+    });
+    this.scene.add(cupboardGroup);
+
+    // Slim closed yellow umbrella resting cleanly in front-left beside cupboard
+    const umbrellaGroup = new THREE.Group();
+    umbrellaGroup.position.set(3.52, 0, 0.94);
+    umbrellaGroup.rotation.z = -0.09;
+    umbrellaGroup.rotation.x = -0.08;
+
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.006, 0.12, 10), darkPlastic);
+    tip.position.y = 0.06;
+    umbrellaGroup.add(tip);
+
+    const canopy = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.056, 0.68, 16),
+      new THREE.MeshStandardMaterial({ color: '#efc446', roughness: 0.5 })
     );
-    umbrella.position.set(3.55, 0.46, 0.65);
-    umbrella.rotation.z = 0.18;
-    this.scene.add(umbrella);
+    canopy.position.y = 0.45;
+    canopy.castShadow = true;
+    umbrellaGroup.add(canopy);
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.24, 10), woodDark);
+    shaft.position.y = 0.88;
+    umbrellaGroup.add(shaft);
+
+    const hookHandle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.035, 0.012, 8, 12, Math.PI),
+      woodDark
+    );
+    hookHandle.position.set(0.035, 0.99, 0);
+    umbrellaGroup.add(hookHandle);
+
+    this.scene.add(umbrellaGroup);
+
+    // Cozy slippers neatly beside bed
+    [-2.58, -2.4].forEach((sx) => {
+      const slipper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.13, 0.05, 0.24),
+        new THREE.MeshStandardMaterial({ color: '#4f5d75', roughness: 0.88 })
+      );
+      slipper.position.set(sx, 0.025, 0.42);
+      slipper.rotation.y = 0.12;
+      this.scene.add(slipper);
+    });
 
     // Memory Box "2004"
     const box = new THREE.Mesh(
@@ -1005,10 +1123,19 @@ export class RoomScene3D {
       });
     }
     this.lanternMesh.position.y = 2.15 + Math.sin(timeSec * 1.4) * 0.014;
+    this.deskLamp.intensity = 3.08 + Math.sin(timeSec * 1.9) * 0.06;
 
-    // Dhruv 3D position, smooth shortest-angle yaw turn & articulated walk animation
+    // Smoothly damped 3D Dhruv position, shortest-angle yaw turn & articulated walk animation
     const { wx, wz } = to3D(player.x, player.y);
-    this.dhruvGroup.position.set(wx, 0, wz);
+    if (this.smoothX == null || this.smoothZ == null) {
+      this.smoothX = wx;
+      this.smoothZ = wz;
+    } else {
+      const posLerp = 1 - Math.exp(-16 * dt);
+      this.smoothX += (wx - this.smoothX) * posLerp;
+      this.smoothZ += (wz - this.smoothZ) * posLerp;
+    }
+    this.dhruvGroup.position.set(this.smoothX, 0, this.smoothZ);
 
     const yawMap = { down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 };
     const targetYaw = yawMap[player.facing] ?? Math.PI;
@@ -1053,18 +1180,18 @@ export class RoomScene3D {
         this.zoomAnim.onDone?.();
       }
     } else {
-      const desiredX = wx * 0.46 + Math.sin(this.orbitYaw) * 1.35;
+      const desiredX = this.smoothX * 0.46 + Math.sin(this.orbitYaw) * 1.35;
       const desiredY = 3.12 + this.orbitPitch * 1.5;
-      const desiredZ = wz * 0.34 + 4.35;
+      const desiredZ = this.smoothZ * 0.34 + 4.35;
       const camLerp = 1 - Math.exp(-6.5 * dt);
 
       this.camera.position.x += (desiredX - this.camera.position.x) * camLerp;
       this.camera.position.y += (desiredY - this.camera.position.y) * camLerp;
       this.camera.position.z += (desiredZ - this.camera.position.z) * camLerp;
 
-      this.camTarget.x += (wx * 0.62 - this.camTarget.x) * camLerp;
-      this.camTarget.y = 0.88;
-      this.camTarget.z += ((wz * 0.58 - 0.5) - this.camTarget.z) * camLerp;
+      this.camTarget.x += (this.smoothX * 0.62 - this.camTarget.x) * camLerp;
+      this.camTarget.y += (0.88 - this.camTarget.y) * camLerp;
+      this.camTarget.z += ((this.smoothZ * 0.58 - 0.5) - this.camTarget.z) * camLerp;
       this.camera.lookAt(this.camTarget);
     }
 
