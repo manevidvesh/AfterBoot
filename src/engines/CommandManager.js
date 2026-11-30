@@ -33,7 +33,7 @@ export const COMMAND_SEQUENCE = [
   {
     id: 'cmd_open_chat',
     number: 'COMMAND 04',
-    text: "Maybe there's something in the old chats.",
+    text: "Maybe there's something in AfterBoot Chat.",
     hint: 'Open AfterBoot Chat and type anything to search saved conversations with Tara.',
     phase: 'desktop',
     weird: false
