@@ -434,7 +434,7 @@ export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
           <div class="credits-block">
             <div class="credits-role">PRODUCED BY</div>
             <div class="credits-names">
-              <div>No Budget</div>
+              <div>No budget</div>
             </div>
           </div>
 
@@ -448,12 +448,13 @@ export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
         <div class="credits-final-spacer"></div>
 
         <div class="credits-final-wrap" id="credits-final-wrap">
-          <div class="credits-final-line">Cherish the people you love.</div>
+          <div class="credits-final-line" id="credits-final-line">CHERISH THE PEOPLE YOU LOVE.</div>
           <div class="credits-final-actions" id="credits-final-actions">
             <a href="/" class="ending-btn credits-home-btn" style="text-decoration:none;">Go Home (/)</a>
           </div>
         </div>
       </div>
+      <button class="room-mini-btn credits-skip-btn" id="credits-skip-btn">Skip Credits</button>
     `;
 
     screenEl.appendChild(creditsRoot);
@@ -461,47 +462,123 @@ export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
     const track = creditsRoot.querySelector('#credits-track');
     const mainBlock = creditsRoot.querySelector('#credits-main');
     const finalWrap = creditsRoot.querySelector('#credits-final-wrap');
+    const finalLine = creditsRoot.querySelector('#credits-final-line');
     const blackBg = creditsRoot.querySelector('#credits-black-bg');
     const finalActions = creditsRoot.querySelector('#credits-final-actions');
+    const creditsSkipBtn = creditsRoot.querySelector('#credits-skip-btn');
+
+    const settleAtFinalMessage = () => {
+      const targetCenter = window.innerHeight * 0.5;
+      const lockedY = targetCenter - (finalWrap.offsetTop + finalLine.offsetTop + finalLine.offsetHeight / 2);
+      track.style.transform = `translate3d(-50%, ${lockedY}px, 0)`;
+
+      if (creditsSkipBtn) creditsSkipBtn.style.display = 'none';
+      // Ensure all prior credits stay off above the viewport
+      mainBlock.classList.add('is-hidden');
+
+      // Layer 1: Starry sky & Vega slowly fade to black over ~4.5s; Layer 2 text remains crisp at opacity 1
+      blackBg.classList.add('is-black');
+
+      // Hold final message alone on pure black for 6 seconds after the 4.5s background fade finishes
+      window.setTimeout(() => {
+        if (!document.body.contains(creditsRoot)) return;
+        if (animId) cancelAnimationFrame(animId);
+        finalActions.classList.add('is-visible');
+      }, reducedMotion ? 1500 : 10500);
+    };
 
     if (reducedMotion) {
-      mainBlock.style.display = 'none';
+      // Show readable static credit pages over the starry sky, then settle cleanly at the final centered message
+      const blocks = Array.from(mainBlock.querySelectorAll('.credits-block'));
+      const dividers = Array.from(mainBlock.querySelectorAll('.credits-divider'));
+      dividers.forEach((d) => { d.style.display = 'none'; });
       track.style.position = 'relative';
+      track.style.top = 'auto';
+      track.style.left = 'auto';
       track.style.transform = 'none';
-      blackBg.classList.add('is-black');
-      finalActions.classList.add('is-visible');
+      finalWrap.style.display = 'none';
+      const spacer = creditsRoot.querySelector('.credits-final-spacer');
+      if (spacer) spacer.style.display = 'none';
+
+      const pages = [
+        [0, 1],
+        [2, 3],
+        [4, 5]
+      ];
+      const showPage = (pageIdx) => {
+        blocks.forEach((b, i) => {
+          b.style.display = pages[pageIdx].includes(i) ? 'flex' : 'none';
+        });
+      };
+
+      let pageIdx = 0;
+      showPage(0);
+
+      const pageTimer = window.setInterval(() => {
+        if (!document.body.contains(creditsRoot)) {
+          clearInterval(pageTimer);
+          return;
+        }
+        pageIdx += 1;
+        if (pageIdx < pages.length) {
+          showPage(pageIdx);
+        } else {
+          clearInterval(pageTimer);
+          mainBlock.style.display = 'none';
+          finalWrap.style.display = 'flex';
+          if (creditsSkipBtn) creditsSkipBtn.style.display = 'none';
+          blackBg.classList.add('is-black');
+          window.setTimeout(() => {
+            if (!document.body.contains(creditsRoot)) return;
+            if (animId) cancelAnimationFrame(animId);
+            finalActions.classList.add('is-visible');
+          }, 10500);
+        }
+      }, 4200);
+
+      creditsSkipBtn?.addEventListener('click', () => {
+        clearInterval(pageTimer);
+        mainBlock.style.display = 'none';
+        finalWrap.style.display = 'flex';
+        if (creditsSkipBtn) creditsSkipBtn.style.display = 'none';
+        blackBg.classList.add('is-black');
+        window.setTimeout(() => {
+          if (!document.body.contains(creditsRoot)) return;
+          if (animId) cancelAnimationFrame(animId);
+          finalActions.classList.add('is-visible');
+        }, 10500);
+      });
       return;
     }
 
-    let y = window.innerHeight + 24;
+    let y = window.innerHeight + 36;
     let lastNow = performance.now();
     let settled = false;
     track.style.transform = `translate3d(-50%, ${y}px, 0)`;
+
+    const onSkipCredits = () => {
+      if (settled) return;
+      settled = true;
+      SoundEngine.playClick();
+      settleAtFinalMessage();
+    };
+    creditsSkipBtn?.addEventListener('click', onSkipCredits);
 
     const scrollStep = (now) => {
       if (!document.body.contains(track) || settled) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
 
-      // Slow, gentle cinema roll (~44 px/sec)
-      y -= 44 * dt;
+      // Slow, deliberate cinematic roll (26 px/sec)
+      y -= 26 * dt;
       track.style.transform = `translate3d(-50%, ${y}px, 0)`;
 
-      const finalCenter = y + finalWrap.offsetTop + finalWrap.offsetHeight / 2;
+      const lineCenter = y + finalWrap.offsetTop + finalLine.offsetTop + finalLine.offsetHeight / 2;
       const viewportCenter = window.innerHeight * 0.5;
 
-      if (finalCenter <= viewportCenter) {
+      if (lineCenter <= viewportCenter) {
         settled = true;
-        const lockedY = viewportCenter - (finalWrap.offsetTop + finalWrap.offsetHeight / 2);
-        track.style.transform = `translate3d(-50%, ${lockedY}px, 0)`;
-
-        // Hide earlier credits cleanly, fade starry background slowly to pure black, then show Go Home (/)
-        mainBlock.classList.add('is-hidden');
-        blackBg.classList.add('is-black');
-        window.setTimeout(() => {
-          if (animId) cancelAnimationFrame(animId);
-          finalActions.classList.add('is-visible');
-        }, 2100);
+        settleAtFinalMessage();
         return;
       }
 
