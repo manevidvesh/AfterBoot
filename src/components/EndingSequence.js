@@ -157,7 +157,7 @@ export function mountLastRecording(root, { onShutdownToEnding, onBackToDesktop, 
   shutdownBtn.addEventListener('click', () => {
     timers.forEach((id) => clearTimeout(id));
     clearInterval(secTimer);
-    SoundEngine.playShutdown();
+    SoundEngine.playClick();
     mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom });
     onShutdownToEnding();
   });
@@ -167,38 +167,80 @@ export function mountShutdownAndNightSky(root, { onBackToDesktop, onExploreRoom 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   root.innerHTML = `
-    <div class="sequence-screen crt-shutdown-screen">
-      <div class="shutdown-safe-screen" id="shutdown-safe-screen">
-        <div class="shutdown-safe-text" id="shutdown-safe-text">
-          IT IS NOW SAFE TO TURN OFF<br>YOUR COMPUTER.
+    <div class="sequence-screen last-recording-screen" id="shutdown-stage-screen">
+      <div class="last-recording-box shutdown-crt-box" id="shutdown-crt-box">
+        <div class="last-rec-header">
+          <span>AfterBootOS v2.04</span>
+          <span id="shutdown-hdr-status">SHUTDOWN READY</span>
+        </div>
+        <div class="shutdown-safe-screen">
+          <div class="shutdown-safe-text" id="shutdown-safe-text">
+            IT IS NOW SAFE TO TURN OFF<br>YOUR COMPUTER.
+          </div>
+        </div>
+        <div class="last-rec-actions" style="justify-content:flex-end;">
+          <button class="retro-btn" id="shutdown-skip-btn" style="font-size:11.5px;">Power Off Monitor →</button>
         </div>
       </div>
     </div>
   `;
 
+  const screenEl = root.querySelector('#shutdown-stage-screen');
   const textEl = root.querySelector('#shutdown-safe-text');
-  const screenEl = root.querySelector('#shutdown-safe-screen');
+  const statusEl = root.querySelector('#shutdown-hdr-status');
+  const skipBtn = root.querySelector('#shutdown-skip-btn');
 
-  window.setTimeout(() => {
-    if (textEl) {
-      textEl.classList.add('is-farewell');
-      textEl.textContent = 'TAKE CARE, ASTRONOMER.';
-    }
-  }, reducedMotion ? 550 : 1850);
+  let poweredOff = false;
+  const scheduled = [];
 
-  window.setTimeout(() => {
+  const powerOffMonitor = () => {
+    if (poweredOff) return;
+    poweredOff = true;
+    scheduled.forEach((id) => clearTimeout(id));
+    SoundEngine.playShutdown();
+
     if (screenEl) {
-      screenEl.outerHTML = '<div class="crt-collapse-line"></div>';
+      screenEl.className = 'sequence-screen crt-shutdown-screen';
+      screenEl.innerHTML = '<div class="crt-collapse-line"></div>';
     }
-  }, reducedMotion ? 1100 : 3650);
 
-  window.setTimeout(() => {
-    mountWalkToWindowCutscene(root, {
-      onComplete: () => {
-        mountNightSkyScene(root, { onBackToDesktop, onExploreRoom });
-      }
+    window.setTimeout(() => {
+      mountWalkToWindowCutscene(root, {
+        onComplete: () => {
+          mountNightSkyScene(root, { onBackToDesktop, onExploreRoom });
+        }
+      });
+    }, reducedMotion ? 450 : 1450);
+  };
+
+  if (skipBtn) {
+    skipBtn.addEventListener('click', () => {
+      SoundEngine.playClick();
+      powerOffMonitor();
     });
-  }, reducedMotion ? 1450 : 5150);
+  }
+
+  // Step 1: Hold "IT IS NOW SAFE TO TURN OFF YOUR COMPUTER." inside CRT screen so it is clearly readable
+  scheduled.push(
+    window.setTimeout(() => {
+      if (poweredOff || !textEl) return;
+      textEl.classList.add('is-fading-out');
+      window.setTimeout(() => {
+        if (poweredOff || !textEl) return;
+        textEl.classList.remove('is-fading-out');
+        textEl.classList.add('is-farewell');
+        textEl.textContent = 'TAKE CARE, ASTRONOMER.';
+        if (statusEl) statusEl.textContent = 'GOODBYE';
+      }, reducedMotion ? 80 : 380);
+    }, reducedMotion ? 1400 : 3200)
+  );
+
+  // Step 2: Hold "TAKE CARE, ASTRONOMER." inside CRT screen, then power off CRT into window walk
+  scheduled.push(
+    window.setTimeout(() => {
+      powerOffMonitor();
+    }, reducedMotion ? 3000 : 6900)
+  );
 }
 
 export function mountNightSkyScene(root, { onBackToDesktop, onExploreRoom }) {
