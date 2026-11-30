@@ -191,22 +191,6 @@ function makePhotoTexture(blinking = false) {
   return tex;
 }
 
-function makeSoftBeamTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 128;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 128);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(0.22, 'rgba(255,255,255,0.65)');
-  g.addColorStop(0.75, 'rgba(255,255,255,0.22)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 128);
-  const tex = new THREE.CanvasTexture(c);
-  return tex;
-}
-
 function makeWallTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -329,8 +313,7 @@ export class RoomScene3D {
   constructor(canvas) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    const lowTier = window.innerWidth < 780;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowTier ? 1.5 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -354,10 +337,6 @@ export class RoomScene3D {
     this.lastRenderMs = performance.now();
     this.currentYaw = Math.PI;
     this.walkBlend = 0;
-    this.powerPhase = 'idle'; // 'idle' | 'reach' | 'warming'
-    this.powerArmBlend = 0;
-    this.crtWarmBlend = 0;
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.raycaster = new THREE.Raycaster();
     this.floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -392,10 +371,8 @@ export class RoomScene3D {
     const rect = this.canvas.parentElement?.getBoundingClientRect() || this.canvas.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect.width || window.innerWidth));
     const h = Math.max(220, Math.floor(rect.height || window.innerHeight));
-    const aspect = w / h;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = aspect;
-    this.camera.fov = aspect < 0.9 ? Math.min(64, 46 + (0.9 - aspect) * 42) : 46;
+    this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
 
@@ -404,22 +381,14 @@ export class RoomScene3D {
     this.orbitPitch = Math.max(-0.22, Math.min(0.32, this.orbitPitch + dy));
   }
 
-  setPowerPhase(phase) {
-    this.powerPhase = phase || 'idle';
-  }
-
   triggerZoomToComputer(onDone) {
-    if (this.reducedMotion) {
-      onDone?.();
-      return;
-    }
     this.zoomAnim = {
       start: performance.now(),
-      duration: 950,
+      duration: 720,
       fromPos: this.camera.position.clone(),
       fromTarget: this.camTarget.clone(),
-      toPos: new THREE.Vector3(0.58, 1.32, -0.22),
-      toTarget: new THREE.Vector3(0.62, 1.15, -1.25),
+      toPos: new THREE.Vector3(0.65, 1.24, -0.32),
+      toTarget: new THREE.Vector3(0.65, 1.08, -1.25),
       done: false,
       onDone
     };
@@ -473,18 +442,17 @@ export class RoomScene3D {
   }
 
   _buildLights() {
-    this.ambient = new THREE.AmbientLight('#a9b5cf', 0.86);
+    this.ambient = new THREE.AmbientLight('#9aa7c4', 0.72);
     this.scene.add(this.ambient);
 
-    this.hemi = new THREE.HemisphereLight('#c2d4f2', '#523c2d', 0.65);
+    this.hemi = new THREE.HemisphereLight('#b5c9ed', '#473427', 0.55);
     this.scene.add(this.hemi);
 
-    // Warm desk lamp light with crisp soft shadows (adaptive resolution for mobile performance)
+    // Warm desk lamp light with crisp soft shadows
     this.deskLamp = new THREE.PointLight('#ffbf78', 3.1, 8.2, 1.35);
     this.deskLamp.position.set(1.32, 1.65, -1.12);
     this.deskLamp.castShadow = true;
-    const shadowSize = window.innerWidth < 780 ? 512 : 1024;
-    this.deskLamp.shadow.mapSize.set(shadowSize, shadowSize);
+    this.deskLamp.shadow.mapSize.set(2048, 2048);
     this.deskLamp.shadow.bias = -0.0008;
     this.deskLamp.shadow.normalBias = 0.015;
     this.deskLamp.shadow.radius = 4;
@@ -507,9 +475,9 @@ export class RoomScene3D {
     this.scene.add(this.moonLight);
     this.scene.add(this.moonLight.target);
 
-    // CRT screen glow light (starts with subtle standby aura, warms on boot)
-    this.crtGlow = new THREE.PointLight('#84ebb1', 0.14, 3.8);
-    this.crtGlow.position.set(0.65, 1.19, -0.92);
+    // CRT screen glow light
+    this.crtGlow = new THREE.PointLight('#84ebb1', 0, 3.6);
+    this.crtGlow.position.set(0.65, 1.15, -0.92);
     this.scene.add(this.crtGlow);
   }
 
@@ -525,7 +493,7 @@ export class RoomScene3D {
     this.scene.add(floor);
 
     this.wallMat = new THREE.MeshStandardMaterial({
-      color: '#5f544c',
+      color: '#473e39',
       map: makeWallTexture(),
       roughness: 0.92
     });
@@ -578,15 +546,10 @@ export class RoomScene3D {
     this.scene.add(winSill);
 
     const curtainMat = new THREE.MeshStandardMaterial({ color: '#6b4d52', roughness: 0.88 });
-    this.curtains = [];
     [-4.18, -2.22].forEach((cx) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(cx, 2.62, -2.11);
       const cPanel = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.56, 0.08), curtainMat);
-      cPanel.position.set(0, -0.78, 0);
-      pivot.add(cPanel);
-      this.scene.add(pivot);
-      this.curtains.push(pivot);
+      cPanel.position.set(cx, 1.84, -2.11);
+      this.scene.add(cPanel);
     });
 
     // Curtain rod + brass finials cleanly in front of window trim
@@ -625,15 +588,12 @@ export class RoomScene3D {
     poster.rotation.z = 0.03;
     this.scene.add(poster);
 
-    this.beamTex = makeSoftBeamTexture();
     const moonShaft = new THREE.Mesh(
       new THREE.CylinderGeometry(0.55, 1.35, 3.3, 18, 1, true),
       new THREE.MeshBasicMaterial({
         color: '#8cb8f5',
-        map: this.beamTex,
-        alphaMap: this.beamTex,
         transparent: true,
-        opacity: 0.08,
+        opacity: 0.055,
         side: THREE.DoubleSide,
         depthWrite: false,
         blending: THREE.AdditiveBlending
@@ -687,15 +647,12 @@ export class RoomScene3D {
     floppySlot.position.set(-0.78, 1.19, 0.19);
     deskGroup.add(floppySlot);
 
-    this.standbyLedMat = new THREE.MeshBasicMaterial({ color: '#ffb84d' });
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 10), this.standbyLedMat);
+    const led = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 8, 8),
+      new THREE.MeshBasicMaterial({ color: '#ffb84d' })
+    );
     led.position.set(-0.78, 1.08, 0.2);
     deskGroup.add(led);
-
-    this.monitorLedMat = new THREE.MeshBasicMaterial({ color: '#e5a445' });
-    const monLed = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), this.monitorLedMat);
-    monLed.position.set(0.29, 0.91, 0.165);
-    deskGroup.add(monLed);
 
     // CRT Monitor + dark recessed inner bezel + sticky note + screen (stacked flush on stand)
     const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.34), beigeMat);
@@ -791,13 +748,11 @@ export class RoomScene3D {
     deskGroup.add(lampShade);
 
     const lampCone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.46, 0.44, 20, 1, true),
+      new THREE.ConeGeometry(0.46, 0.42, 20, 1, true),
       new THREE.MeshBasicMaterial({
         color: '#ffd085',
-        map: this.beamTex,
-        alphaMap: this.beamTex,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.07,
         side: THREE.DoubleSide,
         depthWrite: false,
         blending: THREE.AdditiveBlending
@@ -1105,26 +1060,14 @@ export class RoomScene3D {
     this.rightShoulder.add(rArm, rHand);
     this.upperBody.add(this.rightShoulder);
 
-    this.headGroup = new THREE.Group();
-    this.headGroup.position.set(0, 1.06, 0);
-
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.28), skinMat);
-    head.position.y = 0.15;
+    head.position.y = 1.21;
     head.castShadow = true;
-    this.headGroup.add(head);
+    this.upperBody.add(head);
 
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.3), hairMat);
-    hair.position.set(0, 0.28, -0.01);
-    this.headGroup.add(hair);
-
-    const eyeMat = new THREE.MeshBasicMaterial({ color: '#1a1b22' });
-    [-0.06, 0.06].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.036, 0.02), eyeMat);
-      eye.position.set(ex, 0.16, 0.145);
-      this.headGroup.add(eye);
-    });
-
-    this.upperBody.add(this.headGroup);
+    hair.position.set(0, 1.34, -0.01);
+    this.upperBody.add(hair);
 
     const collar = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.05, 0.22),
@@ -1132,6 +1075,13 @@ export class RoomScene3D {
     );
     collar.position.set(0, 1.05, 0.02);
     this.upperBody.add(collar);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: '#1a1b22' });
+    [-0.06, 0.06].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.036, 0.02), eyeMat);
+      eye.position.set(ex, 1.22, 0.145);
+      this.upperBody.add(eye);
+    });
 
     this.dhruvGroup.add(this.upperBody);
     this.scene.add(this.dhruvGroup);
@@ -1151,20 +1101,6 @@ export class RoomScene3D {
     this.dust = new THREE.Points(geo, mat);
     this.scene.add(this.dust);
 
-    // Focused floating dust particles drifting through the desk lamp beam
-    const lampCount = 26;
-    const lampPos = new Float32Array(lampCount * 3);
-    for (let i = 0; i < lampCount; i++) {
-      lampPos[i * 3] = 1.08 + Math.random() * 0.68;
-      lampPos[i * 3 + 1] = 0.88 + Math.random() * 0.64;
-      lampPos[i * 3 + 2] = -1.68 + Math.random() * 0.62;
-    }
-    const lampGeo = new THREE.BufferGeometry();
-    lampGeo.setAttribute('position', new THREE.BufferAttribute(lampPos, 3));
-    const lampMat = new THREE.PointsMaterial({ color: '#ffe3a8', size: 0.026, transparent: true, opacity: 0.52 });
-    this.lampDust = new THREE.Points(lampGeo, lampMat);
-    this.scene.add(this.lampDust);
-
     this.ringMesh = new THREE.Mesh(
       new THREE.RingGeometry(0.28, 0.35, 32),
       new THREE.MeshBasicMaterial({ color: '#f6e296', side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
@@ -1181,47 +1117,17 @@ export class RoomScene3D {
     this.lastRenderMs = nowMs;
 
     const isCool = stage >= 4 && stage <= 6;
-    this.wallMat.color.set(isCool ? '#354056' : '#5f544c');
+    this.wallMat.color.set(isCool ? '#293142' : '#473e39');
 
-    // Smoothly animate rain on window glass (static when reduced motion)
-    const animSec = this.reducedMotion ? 0 : timeSec;
-    drawWindowCanvas(this.winCanvas, animSec, stage >= 6);
+    // Smoothly animate rain on window glass
+    drawWindowCanvas(this.winCanvas, timeSec, stage >= 6);
     this.textures.winTex.needsUpdate = true;
-
-    // Gentle peaceful draft sway on curtains
-    if (this.curtains && !this.reducedMotion) {
-      this.curtains.forEach((c, idx) => {
-        c.rotation.z = Math.sin(timeSec * 0.65 + idx * 1.3) * 0.014;
-      });
-    }
 
     this.photoMat.map = photoBlink ? this.textures.photoBlink : this.textures.photoNormal;
 
-    // Standby LED & CRT warmup flicker / glow
-    const warmingTarget = this.powerPhase === 'warming' ? 1 : 0;
-    this.crtWarmBlend += (warmingTarget - this.crtWarmBlend) * (1 - Math.exp(-8 * dt));
-
-    if (this.standbyLedMat && this.monitorLedMat) {
-      if (computerOn || this.powerPhase === 'warming') {
-        this.standbyLedMat.color.set('#78eb9c');
-        this.monitorLedMat.color.set('#78eb9c');
-      } else {
-        const pulse = 0.72 + 0.28 * Math.sin(animSec * 2.1);
-        this.standbyLedMat.color.setRGB(1.0 * pulse, 0.72 * pulse, 0.3 * pulse);
-        this.monitorLedMat.color.setRGB(0.9 * pulse, 0.64 * pulse, 0.27 * pulse);
-      }
-    }
-
-    const crtLit = Boolean(computerOn || highlightComputer || this.powerPhase === 'warming');
+    const crtLit = Boolean(computerOn || highlightComputer);
     this.crtMat.map = crtLit ? this.textures.crtOn : this.textures.crtOff;
-    if (this.powerPhase === 'warming') {
-      const flicker = this.reducedMotion ? 1 : 0.85 + 0.3 * Math.sin(timeSec * 28);
-      this.crtGlow.intensity = (1.1 + 0.9 * this.crtWarmBlend) * flicker;
-    } else if (crtLit) {
-      this.crtGlow.intensity = 1.45;
-    } else {
-      this.crtGlow.intensity = 0.14 + 0.05 * Math.sin(animSec * 1.8);
-    }
+    this.crtGlow.intensity = crtLit ? 1.45 : 0;
 
     // Smooth chair displacement
     const targetChairX = chairDisplaced ? 0.32 : 0.64;
@@ -1230,8 +1136,8 @@ export class RoomScene3D {
     this.chairGroup.position.x += (targetChairX - this.chairGroup.position.x) * chairLerp;
     this.chairGroup.position.z += (targetChairZ - this.chairGroup.position.z) * chairLerp;
 
-    // Subtle chai mug steam, lantern sway & very occasional restrained lamp flicker
-    if (this.steamPuffs && !this.reducedMotion) {
+    // Subtle chai mug steam & lantern sway
+    if (this.steamPuffs) {
       this.steamPuffs.forEach((puff, idx) => {
         const phase = (timeSec * 0.45 + idx * 0.33) % 1;
         puff.position.y = 0.77 + phase * 0.24;
@@ -1239,9 +1145,8 @@ export class RoomScene3D {
         puff.material.opacity = (1 - phase) * 0.22;
       });
     }
-    this.lanternMesh.position.y = 2.15 + Math.sin(animSec * 1.4) * 0.014;
-    const subtleFlicker = !this.reducedMotion && Math.sin(timeSec * 0.29) > 0.992 ? 0.89 : 1;
-    this.deskLamp.intensity = (3.08 + Math.sin(animSec * 1.9) * 0.05) * subtleFlicker;
+    this.lanternMesh.position.y = 2.15 + Math.sin(timeSec * 1.4) * 0.014;
+    this.deskLamp.intensity = 3.08 + Math.sin(timeSec * 1.9) * 0.06;
 
     // Smoothly damped 3D Dhruv position, shortest-angle yaw turn & articulated walk animation
     const { wx, wz } = to3D(player.x, player.y);
@@ -1256,11 +1161,7 @@ export class RoomScene3D {
     this.dhruvGroup.position.set(this.smoothX, 0, this.smoothZ);
 
     const yawMap = { down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 };
-    let targetYaw = yawMap[player.facing] ?? Math.PI;
-    // Naturally turn toward the computer when interacting with / beside it
-    if (!player.moving && (nearestObj?.id === 'study_table' || this.powerPhase !== 'idle')) {
-      targetYaw = Math.atan2(0.64 - this.smoothX, -1.32 - this.smoothZ);
-    }
+    const targetYaw = yawMap[player.facing] ?? Math.PI;
     this.currentYaw = dampAngle(this.currentYaw, targetYaw, 11, dt);
     this.dhruvGroup.rotation.y = this.currentYaw;
 
@@ -1269,47 +1170,30 @@ export class RoomScene3D {
 
     const swing = Math.sin(player.stepPhase * 1.15) * 0.52 * this.walkBlend;
     const strideBob = Math.abs(Math.sin(player.stepPhase * 1.15)) * 0.03 * this.walkBlend;
-    const idleFactor = 1 - this.walkBlend;
-    const idleBreath = Math.sin(animSec * 1.9) * 0.011 * idleFactor;
-
-    const reachTarget = this.powerPhase === 'reach' ? 1 : 0;
-    this.powerArmBlend += (reachTarget - this.powerArmBlend) * (1 - Math.exp(-12 * dt));
+    const idleBreath = Math.sin(timeSec * 2.1) * 0.012 * (1 - this.walkBlend);
 
     this.leftHip.rotation.x = swing;
     this.rightHip.rotation.x = -swing;
-    this.leftShoulder.rotation.x = -swing * 0.72 + Math.sin(animSec * 1.3) * 0.025 * idleFactor;
-    this.rightShoulder.rotation.x =
-      (swing * 0.72 - Math.sin(animSec * 1.3) * 0.025 * idleFactor) * (1 - this.powerArmBlend) -
-      0.88 * this.powerArmBlend;
+    this.leftShoulder.rotation.x = -swing * 0.72;
+    this.rightShoulder.rotation.x = swing * 0.72;
     this.upperBody.position.y = strideBob + idleBreath;
-    this.upperBody.rotation.x = 0.045 * this.walkBlend + 0.03 * this.powerArmBlend;
+    this.upperBody.rotation.x = 0.05 * this.walkBlend;
     this.upperBody.rotation.y = Math.cos(player.stepPhase * 1.15) * 0.045 * this.walkBlend;
 
-    // Subtle natural head micro-motion while idle (restrained & organic)
-    if (this.headGroup) {
-      const lookPC = nearestObj?.id === 'study_table' || this.powerPhase !== 'idle' ? 0.06 : 0;
-      this.headGroup.rotation.y = Math.sin(animSec * 0.62) * 0.08 * idleFactor;
-      this.headGroup.rotation.x = Math.sin(animSec * 0.95) * 0.028 * idleFactor + lookPC;
-    }
-
-    // Room dust & focused lamp-beam dust motes
-    this.dust.position.y = Math.sin(animSec * 0.6) * 0.04;
-    if (this.lampDust) {
-      this.lampDust.position.y = Math.sin(animSec * 0.85) * 0.045;
-      this.lampDust.position.x = Math.cos(animSec * 0.55) * 0.03;
-    }
+    // Dust soft drift
+    this.dust.position.y = Math.sin(timeSec * 0.6) * 0.04;
 
     // Interaction highlight ring
     if (nearestObj) {
       const rp = to3D(nearestObj.zone.x, nearestObj.zone.y);
       this.ringMesh.visible = true;
       this.ringMesh.position.set(rp.wx, 0.03, rp.wz);
-      this.ringMesh.material.opacity = 0.52 + 0.28 * Math.sin(animSec * 3.8);
+      this.ringMesh.material.opacity = 0.52 + 0.28 * Math.sin(timeSec * 3.8);
     } else {
       this.ringMesh.visible = false;
     }
 
-    // Frame-rate independent smooth 3D camera with clear computer composition
+    // Frame-rate independent smooth 3D camera
     if (this.zoomAnim) {
       const t = Math.min(1, (nowMs - this.zoomAnim.start) / this.zoomAnim.duration);
       const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1325,19 +1209,18 @@ export class RoomScene3D {
       this.smoothOrbitYaw += (this.orbitYaw - this.smoothOrbitYaw) * orbitLerp;
       this.smoothOrbitPitch += (this.orbitPitch - this.smoothOrbitPitch) * orbitLerp;
 
-      const pcFocus = highlightComputer ? 1 : 0;
-      const desiredX = this.smoothX * 0.4 + 0.04 + pcFocus * 0.22 + Math.sin(this.smoothOrbitYaw) * 1.35;
-      const desiredY = 3.24 - pcFocus * 0.12 + this.smoothOrbitPitch * 1.5;
-      const desiredZ = this.smoothZ * 0.3 + 4.62 - pcFocus * 0.28;
-      const camLerp = 1 - Math.exp(-5.4 * dt);
+      const desiredX = this.smoothX * 0.46 + Math.sin(this.smoothOrbitYaw) * 1.35;
+      const desiredY = 3.12 + this.smoothOrbitPitch * 1.5;
+      const desiredZ = this.smoothZ * 0.34 + 4.35;
+      const camLerp = 1 - Math.exp(-5.8 * dt);
 
       this.camera.position.x += (desiredX - this.camera.position.x) * camLerp;
       this.camera.position.y += (desiredY - this.camera.position.y) * camLerp;
       this.camera.position.z += (desiredZ - this.camera.position.z) * camLerp;
 
-      this.camTarget.x += (this.smoothX * 0.46 + 0.24 + pcFocus * 0.14 - this.camTarget.x) * camLerp;
-      this.camTarget.y += (0.94 + pcFocus * 0.06 - this.camTarget.y) * camLerp;
-      this.camTarget.z += ((this.smoothZ * 0.46 - 0.62 - pcFocus * 0.12) - this.camTarget.z) * camLerp;
+      this.camTarget.x += (this.smoothX * 0.62 - this.camTarget.x) * camLerp;
+      this.camTarget.y += (0.88 - this.camTarget.y) * camLerp;
+      this.camTarget.z += ((this.smoothZ * 0.58 - 0.5) - this.camTarget.z) * camLerp;
       this.camera.lookAt(this.camTarget);
     }
 

@@ -264,7 +264,7 @@ export class CommandManager {
             <span>${stepNum} / ${COMMAND_SEQUENCE.length}</span>
           </div>
         </div>
-        <div class="command-hud-text">${displayText}</div>
+        <div class="command-hud-text">${objNum}: ${displayText}</div>
         ${this.showHint ? `<div class="command-hud-hint">Hint: ${cmd.hint}</div>` : ''}
       </aside>
     `;
