@@ -16,13 +16,41 @@
 <body data-stage="1">
   <div id="crt-frame">
     <div id="app-root">
-      <main class="intro-stage">
-        <section class="intro-window retro-panel" style="padding:20px; text-align:center;">
-          <h1>404 — Page Not Found</h1>
-          <p>This route does not exist on AfterBoot.</p>
-          <a href="/" class="retro-btn primary intro-action-btn">← Return Home (/)</a>
-        </section>
-      </main>
+      <div class="intro-stage">
+        <div class="intro-crt-glow"></div>
+        <div class="intro-topbar">
+          <span>AFTERBOOT_TERMINAL // HTTP 404</span>
+          <a href="/" class="retro-btn intro-topbar-btn" style="text-decoration:none;">HOME (/)</a>
+        </div>
+        <main class="intro-center">
+          <section class="intro-window retro-panel" aria-label="404 Page Not Found">
+            <div class="window-titlebar">
+              <div class="window-title-left">
+                <span>⚠️</span>
+                <span class="window-title-text">AfterBootOS — HTTP 404</span>
+              </div>
+              <div class="window-controls" aria-hidden="true">
+                <span class="retro-btn win-ctrl-btn">_</span>
+                <span class="retro-btn win-ctrl-btn">×</span>
+              </div>
+            </div>
+            <div class="intro-window-body">
+              <div class="intro-eyebrow">ARCHIVE ERROR // STATUS 404</div>
+              <h1 class="intro-window-title">404 — Page Not Found</h1>
+              <div class="intro-story-box retro-inset">
+                <p>This route does not exist on AfterBoot. Scanning unindexed sectors...</p>
+              </div>
+              <div class="intro-btn-row">
+                <a href="/" class="retro-btn primary intro-action-btn">← Return Home (/)</a>
+              </div>
+            </div>
+            <div class="window-statusbar">
+              <span class="win-status-left"><span class="intro-standby-dot" aria-hidden="true"></span>Recovering lost memory sector...</span>
+              <span class="win-status-right">AfterBootOS</span>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
     <div id="command-hud-root"></div>
     <div id="crt-scanlines" aria-hidden="true"></div>
