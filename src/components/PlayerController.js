@@ -420,13 +420,14 @@ export class PlayerController {
     this.lastTime = now;
 
     const delta = this.movement.computeDelta(this.player, dt);
+    this.player.speedRatio = delta.speedRatio ?? (delta.moving ? 1 : 0);
     if (delta.moving) {
       const res = this.collision.resolveMove(this.player.x, this.player.y, delta.dx, delta.dy);
       this.player.x = res.x;
       this.player.y = res.y;
       this.player.facing = delta.facing;
       this.player.moving = res.moved;
-      this.player.stepPhase += dt * 11;
+      this.player.stepPhase += dt * 11 * Math.max(0.3, this.player.speedRatio);
       if (res.moved) {
         this.distanceWalked += Math.hypot(delta.dx, delta.dy);
       } else {

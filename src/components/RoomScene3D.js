@@ -329,6 +329,10 @@ export class RoomScene3D {
     this.camTarget = new THREE.Vector3(0, 0.88, -0.45);
     this.orbitYaw = 0;
     this.orbitPitch = 0;
+    this.smoothOrbitYaw = 0;
+    this.smoothOrbitPitch = 0;
+    this.smoothX = null;
+    this.smoothZ = null;
     this.zoomAnim = null;
     this.lastRenderMs = performance.now();
     this.currentYaw = Math.PI;
@@ -461,7 +465,7 @@ export class RoomScene3D {
 
     // Paper lantern warm accent
     this.lanternLight = new THREE.PointLight('#ffd480', 1.75, 5.6, 1.45);
-    this.lanternLight.position.set(3.15, 2.32, -1.36);
+    this.lanternLight.position.set(4.02, 2.32, -1.36);
     this.scene.add(this.lanternLight);
 
     // Cool moonlight from window
@@ -542,19 +546,19 @@ export class RoomScene3D {
     this.scene.add(winSill);
 
     const curtainMat = new THREE.MeshStandardMaterial({ color: '#6b4d52', roughness: 0.88 });
-    [-4.16, -2.24].forEach((cx) => {
-      const cPanel = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.56, 0.1), curtainMat);
-      cPanel.position.set(cx, 1.84, -2.18);
+    [-4.18, -2.22].forEach((cx) => {
+      const cPanel = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.56, 0.08), curtainMat);
+      cPanel.position.set(cx, 1.84, -2.11);
       this.scene.add(cPanel);
     });
 
-    // Curtain rod + brass finials above window
+    // Curtain rod + brass finials cleanly in front of window trim
     const curtainRod = new THREE.Mesh(
       new THREE.CylinderGeometry(0.022, 0.022, 2.48, 10),
       new THREE.MeshStandardMaterial({ color: '#c4a468', roughness: 0.42, metalness: 0.35 })
     );
     curtainRod.rotation.z = Math.PI / 2;
-    curtainRod.position.set(-3.2, 2.66, -2.16);
+    curtainRod.position.set(-3.2, 2.66, -2.11);
     this.scene.add(curtainRod);
 
     this.windowMat = new THREE.MeshBasicMaterial({ map: this.textures.winTex });
@@ -650,35 +654,35 @@ export class RoomScene3D {
     led.position.set(-0.78, 1.08, 0.2);
     deskGroup.add(led);
 
-    // CRT Monitor + dark recessed inner bezel + sticky note + screen
+    // CRT Monitor + dark recessed inner bezel + sticky note + screen (stacked flush on stand)
     const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.34), beigeMat);
     monitorStand.position.set(0.02, 0.85, -0.1);
     deskGroup.add(monitorStand);
 
     const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.6, 0.52), beigeMat);
-    monitor.position.set(0.02, 1.16, -0.1);
+    monitor.position.set(0.02, 1.19, -0.1);
     monitor.castShadow = true;
     deskGroup.add(monitor);
 
     const crtRecess = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.49, 0.03), darkPlastic);
-    crtRecess.position.set(0.02, 1.16, 0.155);
+    crtRecess.position.set(0.02, 1.19, 0.16);
     deskGroup.add(crtRecess);
 
     const stickyBezel = new THREE.Mesh(
       new THREE.PlaneGeometry(0.11, 0.11),
       new THREE.MeshBasicMaterial({ color: '#f4dc8c' })
     );
-    stickyBezel.position.set(0.32, 1.38, 0.165);
+    stickyBezel.position.set(0.32, 1.41, 0.168);
     stickyBezel.rotation.z = -0.08;
     deskGroup.add(stickyBezel);
 
     const monitorBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.2), beigeMat);
-    monitorBack.position.set(0.02, 1.15, -0.36);
+    monitorBack.position.set(0.02, 1.18, -0.36);
     deskGroup.add(monitorBack);
 
     this.crtMat = new THREE.MeshBasicMaterial({ map: this.textures.crtOff });
     const crtFace = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.44), this.crtMat);
-    crtFace.position.set(0.02, 1.16, 0.175);
+    crtFace.position.set(0.02, 1.19, 0.18);
     deskGroup.add(crtFace);
 
     // Keyboard with individual keycap texture & Mouse
@@ -686,27 +690,27 @@ export class RoomScene3D {
       new THREE.BoxGeometry(0.64, 0.035, 0.22),
       [beigeMat, beigeMat, new THREE.MeshStandardMaterial({ map: makeKeyboardTexture(), roughness: 0.65 }), beigeMat, beigeMat, beigeMat]
     );
-    kb.position.set(0.02, 0.83, 0.29);
+    kb.position.set(0.02, 0.828, 0.29);
     deskGroup.add(kb);
 
     const pad = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.01, 0.22),
       new THREE.MeshStandardMaterial({ color: '#39526b', roughness: 0.85 })
     );
-    pad.position.set(0.52, 0.815, 0.3);
+    pad.position.set(0.54, 0.815, 0.3);
     deskGroup.add(pad);
 
     const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.12), beigeMat);
-    mouse.position.set(0.52, 0.835, 0.3);
+    mouse.position.set(0.54, 0.835, 0.3);
     deskGroup.add(mouse);
 
-    // Open notebook & pen on left corner of desk
+    // Separate open notebook & pen resting cleanly beside each other on desk top (y = 0.81)
     const notebook = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.022, 0.24),
+      new THREE.BoxGeometry(0.3, 0.022, 0.22),
       new THREE.MeshStandardMaterial({ color: '#f3ebd8', roughness: 0.9 })
     );
-    notebook.position.set(-0.52, 0.82, 0.26);
-    notebook.rotation.y = 0.14;
+    notebook.position.set(-0.58, 0.821, 0.26);
+    notebook.rotation.y = 0.12;
     deskGroup.add(notebook);
 
     const pen = new THREE.Mesh(
@@ -714,8 +718,8 @@ export class RoomScene3D {
       new THREE.MeshStandardMaterial({ color: '#3b5b88', roughness: 0.4 })
     );
     pen.rotation.z = Math.PI / 2;
-    pen.rotation.y = -0.35;
-    pen.position.set(-0.46, 0.84, 0.28);
+    pen.rotation.y = -0.28;
+    pen.position.set(-0.37, 0.818, 0.28);
     deskGroup.add(pen);
 
     // Coiled CRT cable behind monitor
@@ -724,10 +728,10 @@ export class RoomScene3D {
       darkPlastic
     );
     cord.rotation.z = Math.PI / 2;
-    cord.position.set(-0.34, 0.84, -0.35);
+    cord.position.set(-0.34, 0.825, -0.35);
     deskGroup.add(cord);
 
-    // Desk Lamp
+    // Desk Lamp (cone stops cleanly above desk surface)
     const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 16), darkPlastic);
     lampBase.position.set(0.84, 0.83, -0.16);
     deskGroup.add(lampBase);
@@ -744,17 +748,17 @@ export class RoomScene3D {
     deskGroup.add(lampShade);
 
     const lampCone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.58, 0.54, 20, 1, true),
+      new THREE.ConeGeometry(0.46, 0.42, 20, 1, true),
       new THREE.MeshBasicMaterial({
         color: '#ffd085',
         transparent: true,
-        opacity: 0.075,
+        opacity: 0.07,
         side: THREE.DoubleSide,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       })
     );
-    lampCone.position.set(0.8, 1.02, -0.13);
+    lampCone.position.set(0.8, 1.05, -0.13);
     deskGroup.add(lampCone);
 
     this.scene.add(deskGroup);
@@ -798,7 +802,7 @@ export class RoomScene3D {
       new THREE.BoxGeometry(1.15, 0.06, 1.72),
       new THREE.MeshStandardMaterial({ color: '#614a4c', roughness: 0.92 })
     );
-    throwBlanket.position.set(0.46, 0.5, 0);
+    throwBlanket.position.set(0.46, 0.54, 0);
     bedGroup.add(throwBlanket);
 
     const headboard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 1.78), woodDark);
@@ -809,29 +813,30 @@ export class RoomScene3D {
       new THREE.BoxGeometry(0.38, 0.14, 0.88),
       new THREE.MeshStandardMaterial({ color: '#e3d9c5', roughness: 0.92 })
     );
-    pillow.position.set(-0.72, 0.56, 0);
-    pillow.rotation.z = -0.1;
+    pillow.position.set(-0.72, 0.58, 0);
+    pillow.rotation.z = -0.08;
     bedGroup.add(pillow);
     this.scene.add(bedGroup);
 
-    // Nightstand, Pink Chai Mug & Digital Clock
-    const ns = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.58), woodDark);
+    // Nightstand, Separated Pink Chai Mug & Digital Clock (top y = 0.62)
+    const ns = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.58), woodDark);
     ns.position.set(-1.62, 0.31, -1.35);
     ns.castShadow = true;
+    ns.receiveShadow = true;
     this.scene.add(ns);
 
     const mug = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.052, 0.13, 18),
       new THREE.MeshStandardMaterial({ color: '#e08f9a', roughness: 0.38 })
     );
-    mug.position.set(-1.66, 0.685, -1.32);
+    mug.position.set(-1.74, 0.685, -1.31);
     this.scene.add(mug);
 
     const mugHandle = new THREE.Mesh(
       new THREE.TorusGeometry(0.036, 0.01, 8, 14, Math.PI),
       new THREE.MeshStandardMaterial({ color: '#e08f9a', roughness: 0.38 })
     );
-    mugHandle.position.set(-1.605, 0.685, -1.32);
+    mugHandle.position.set(-1.685, 0.685, -1.31);
     mugHandle.rotation.z = -Math.PI / 2;
     this.scene.add(mugHandle);
 
@@ -841,35 +846,52 @@ export class RoomScene3D {
         new THREE.SphereGeometry(0.022 + s * 0.008, 8, 8),
         new THREE.MeshBasicMaterial({ color: '#f5efe6', transparent: true, opacity: 0.22 - s * 0.05, depthWrite: false })
       );
-      puff.position.set(-1.66, 0.78 + s * 0.07, -1.32);
+      puff.position.set(-1.74, 0.78 + s * 0.07, -1.31);
       this.scene.add(puff);
       this.steamPuffs.push(puff);
     }
 
     const alarmClock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.085, 0.085), darkPlastic);
-    alarmClock.position.set(-1.46, 0.66, -1.38);
+    alarmClock.position.set(-1.42, 0.6625, -1.39);
     this.scene.add(alarmClock);
 
     const clockLedFace = new THREE.Mesh(
       new THREE.PlaneGeometry(0.11, 0.042),
       new THREE.MeshBasicMaterial({ color: '#e65a50' })
     );
-    clockLedFace.position.set(-1.46, 0.664, -1.335);
+    clockLedFace.position.set(-1.42, 0.666, -1.345);
     this.scene.add(clockLedFace);
 
-    // Bookshelf, Books, Small Potted Plant & Swaying Paper Lantern
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.96, 0.56), woodDark);
-    shelf.position.set(3.15, 0.98, -1.45);
-    shelf.castShadow = true;
-    this.scene.add(shelf);
+    // Open-Fronted Bookshelf, Separate Books, Potted Plant & Dedicated Hanging Paper Lantern
+    const shelfGroup = new THREE.Group();
+    shelfGroup.position.set(3.15, 0, -1.45);
+    const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.96, 0.06), woodDark);
+    shelfBack.position.set(0, 0.98, -0.25);
+    shelfBack.castShadow = true;
+    shelfGroup.add(shelfBack);
+    [-0.6, 0.6].forEach((sx) => {
+      const sidePanel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.96, 0.56), woodDark);
+      sidePanel.position.set(sx, 0.98, 0);
+      sidePanel.castShadow = true;
+      shelfGroup.add(sidePanel);
+    });
+    [0.04, 0.66, 1.28, 1.93].forEach((sy) => {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.54), woodMed);
+      plank.position.set(0, sy, 0);
+      plank.receiveShadow = true;
+      shelfGroup.add(plank);
+    });
+    this.scene.add(shelfGroup);
 
     const bookColors = ['#8c4b52', '#4a6b8c', '#c79b52', '#4c735a', '#7c658a'];
     bookColors.forEach((col, idx) => {
+      const bh = 0.28 + (idx % 2) * 0.05;
       const book = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.28 + (idx % 2) * 0.05, 0.32),
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 })
+        new THREE.BoxGeometry(0.11, bh, 0.32),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.78 })
       );
-      book.position.set(2.74 + idx * 0.14, 1.48, -1.36);
+      book.position.set(2.74 + idx * 0.14, 1.31 + bh / 2, -1.36);
+      book.castShadow = true;
       this.scene.add(book);
     });
 
@@ -877,31 +899,32 @@ export class RoomScene3D {
       new THREE.CylinderGeometry(0.075, 0.055, 0.11, 12),
       new THREE.MeshStandardMaterial({ color: '#b8684b', roughness: 0.82 })
     );
-    pot.position.set(3.54, 2.01, -1.36);
+    pot.position.set(3.52, 2.015, -1.38);
     this.scene.add(pot);
 
     const plant = new THREE.Mesh(
       new THREE.DodecahedronGeometry(0.085, 0),
       new THREE.MeshStandardMaterial({ color: '#4c7a56', roughness: 0.78 })
     );
-    plant.position.set(3.54, 2.11, -1.36);
+    plant.position.set(3.52, 2.13, -1.38);
     this.scene.add(plant);
 
+    // Paper lantern suspended cleanly in open space right of bookshelf
     this.lanternCord = new THREE.Mesh(
       new THREE.CylinderGeometry(0.008, 0.008, 0.9, 6),
       darkPlastic
     );
-    this.lanternCord.position.set(3.15, 2.75, -1.38);
+    this.lanternCord.position.set(4.02, 2.75, -1.36);
     this.scene.add(this.lanternCord);
 
     this.lanternMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.17, 18, 14),
       new THREE.MeshStandardMaterial({ color: '#ffe088', emissive: '#e09d38', emissiveIntensity: 0.95, roughness: 0.45 })
     );
-    this.lanternMesh.position.set(3.15, 2.15, -1.38);
+    this.lanternMesh.position.set(4.02, 2.15, -1.36);
     this.scene.add(this.lanternMesh);
 
-    // Wardrobe / Cupboard with Double Doors + Cleanly Placed Folded Yellow Umbrella (no clipping)
+    // Wardrobe / Cupboard with Flush-Mounted Double Doors + Cleanly Separated Umbrella
     const cupboardGroup = new THREE.Group();
     cupboardGroup.position.set(4.15, 0, 0.12);
 
@@ -912,26 +935,26 @@ export class RoomScene3D {
     cupboardGroup.add(cupboardBody);
 
     const cupboardCrown = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.07, 1.48), woodDark);
-    cupboardCrown.position.y = 2.25;
+    cupboardCrown.position.y = 2.255;
     cupboardGroup.add(cupboardCrown);
 
     const brassMat = new THREE.MeshStandardMaterial({ color: '#d8b468', roughness: 0.35, metalness: 0.5 });
     [-0.35, 0.35].forEach((dz) => {
       const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.02, 0.64), woodMed);
-      doorPanel.position.set(-0.48, 1.11, dz);
+      doorPanel.position.set(-0.491, 1.11, dz);
       cupboardGroup.add(doorPanel);
 
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.025), brassMat);
-      handle.position.set(-0.505, 1.12, dz > 0 ? 0.08 : -0.08);
+      handle.position.set(-0.518, 1.12, dz > 0 ? 0.08 : -0.08);
       cupboardGroup.add(handle);
     });
     this.scene.add(cupboardGroup);
 
-    // Slim closed yellow umbrella resting cleanly in front-left beside cupboard
+    // Slim closed yellow umbrella resting cleanly upright beside front corner (zero clipping)
     const umbrellaGroup = new THREE.Group();
-    umbrellaGroup.position.set(3.52, 0, 0.94);
-    umbrellaGroup.rotation.z = -0.09;
-    umbrellaGroup.rotation.x = -0.08;
+    umbrellaGroup.position.set(3.48, 0, 0.98);
+    umbrellaGroup.rotation.z = -0.04;
+    umbrellaGroup.rotation.x = -0.04;
 
     const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.006, 0.12, 10), darkPlastic);
     tip.position.y = 0.06;
@@ -1118,7 +1141,7 @@ export class RoomScene3D {
       this.steamPuffs.forEach((puff, idx) => {
         const phase = (timeSec * 0.45 + idx * 0.33) % 1;
         puff.position.y = 0.77 + phase * 0.24;
-        puff.position.x = -1.66 + Math.sin(timeSec * 1.6 + idx) * 0.015;
+        puff.position.x = -1.74 + Math.sin(timeSec * 1.6 + idx) * 0.015;
         puff.material.opacity = (1 - phase) * 0.22;
       });
     }
@@ -1139,14 +1162,14 @@ export class RoomScene3D {
 
     const yawMap = { down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 };
     const targetYaw = yawMap[player.facing] ?? Math.PI;
-    this.currentYaw = dampAngle(this.currentYaw, targetYaw, 14, dt);
+    this.currentYaw = dampAngle(this.currentYaw, targetYaw, 11, dt);
     this.dhruvGroup.rotation.y = this.currentYaw;
 
-    const targetBlend = player.moving ? 1 : 0;
-    this.walkBlend += (targetBlend - this.walkBlend) * (1 - Math.exp(-12 * dt));
+    const targetBlend = player.moving ? (player.speedRatio ?? 1) : 0;
+    this.walkBlend += (targetBlend - this.walkBlend) * (1 - Math.exp(-10 * dt));
 
     const swing = Math.sin(player.stepPhase * 1.15) * 0.52 * this.walkBlend;
-    const strideBob = Math.abs(Math.sin(player.stepPhase * 1.15)) * 0.032 * this.walkBlend;
+    const strideBob = Math.abs(Math.sin(player.stepPhase * 1.15)) * 0.03 * this.walkBlend;
     const idleBreath = Math.sin(timeSec * 2.1) * 0.012 * (1 - this.walkBlend);
 
     this.leftHip.rotation.x = swing;
@@ -1154,6 +1177,8 @@ export class RoomScene3D {
     this.leftShoulder.rotation.x = -swing * 0.72;
     this.rightShoulder.rotation.x = swing * 0.72;
     this.upperBody.position.y = strideBob + idleBreath;
+    this.upperBody.rotation.x = 0.05 * this.walkBlend;
+    this.upperBody.rotation.y = Math.cos(player.stepPhase * 1.15) * 0.045 * this.walkBlend;
 
     // Dust soft drift
     this.dust.position.y = Math.sin(timeSec * 0.6) * 0.04;
@@ -1180,10 +1205,14 @@ export class RoomScene3D {
         this.zoomAnim.onDone?.();
       }
     } else {
-      const desiredX = this.smoothX * 0.46 + Math.sin(this.orbitYaw) * 1.35;
-      const desiredY = 3.12 + this.orbitPitch * 1.5;
+      const orbitLerp = 1 - Math.exp(-10 * dt);
+      this.smoothOrbitYaw += (this.orbitYaw - this.smoothOrbitYaw) * orbitLerp;
+      this.smoothOrbitPitch += (this.orbitPitch - this.smoothOrbitPitch) * orbitLerp;
+
+      const desiredX = this.smoothX * 0.46 + Math.sin(this.smoothOrbitYaw) * 1.35;
+      const desiredY = 3.12 + this.smoothOrbitPitch * 1.5;
       const desiredZ = this.smoothZ * 0.34 + 4.35;
-      const camLerp = 1 - Math.exp(-6.5 * dt);
+      const camLerp = 1 - Math.exp(-5.8 * dt);
 
       this.camera.position.x += (desiredX - this.camera.position.x) * camLerp;
       this.camera.position.y += (desiredY - this.camera.position.y) * camLerp;

@@ -9,6 +9,8 @@ export class MovementSystem {
     this.pad = { up: false, down: false, left: false, right: false };
     this.clickTarget = null;
     this.enabled = true;
+    this.vx = 0;
+    this.vy = 0;
   }
 
   setEnabled(val) {
@@ -17,6 +19,8 @@ export class MovementSystem {
       this.keys.clear();
       this.clickTarget = null;
       this.pad = { up: false, down: false, left: false, right: false };
+      this.vx = 0;
+      this.vy = 0;
     }
   }
 
@@ -49,50 +53,67 @@ export class MovementSystem {
   }
 
   computeDelta(player, dtSeconds) {
-    if (!this.enabled) return { dx: 0, dy: 0, moving: false, facing: player.facing };
-
-    let vx = 0;
-    let vy = 0;
-
-    if (this.keys.has('w') || this.keys.has('arrowup') || this.pad.up) vy -= 1;
-    if (this.keys.has('s') || this.keys.has('arrowdown') || this.pad.down) vy += 1;
-    if (this.keys.has('a') || this.keys.has('arrowleft') || this.pad.left) vx -= 1;
-    if (this.keys.has('d') || this.keys.has('arrowright') || this.pad.right) vx += 1;
-
-    if (vx !== 0 || vy !== 0) {
-      const len = Math.hypot(vx, vy);
-      vx /= len;
-      vy /= len;
-      const facing =
-        Math.abs(vx) > Math.abs(vy)
-          ? (vx > 0 ? 'right' : 'left')
-          : (vy > 0 ? 'down' : 'up');
-      return {
-        dx: vx * this.speed * dtSeconds,
-        dy: vy * this.speed * dtSeconds,
-        moving: true,
-        facing
-      };
+    if (!this.enabled) {
+      this.vx = 0;
+      this.vy = 0;
+      return { dx: 0, dy: 0, moving: false, speedRatio: 0, facing: player.facing };
     }
 
-    if (this.clickTarget) {
+    let dirX = 0;
+    let dirY = 0;
+
+    if (this.keys.has('w') || this.keys.has('arrowup') || this.pad.up) dirY -= 1;
+    if (this.keys.has('s') || this.keys.has('arrowdown') || this.pad.down) dirY += 1;
+    if (this.keys.has('a') || this.keys.has('arrowleft') || this.pad.left) dirX -= 1;
+    if (this.keys.has('d') || this.keys.has('arrowright') || this.pad.right) dirX += 1;
+
+    let targetVx = 0;
+    let targetVy = 0;
+    let hasInput = false;
+
+    if (dirX !== 0 || dirY !== 0) {
+      const len = Math.hypot(dirX, dirY);
+      targetVx = (dirX / len) * this.speed;
+      targetVy = (dirY / len) * this.speed;
+      hasInput = true;
+    } else if (this.clickTarget) {
       const tx = this.clickTarget.x - player.x;
       const ty = this.clickTarget.y - player.y;
       const dist = Math.hypot(tx, ty);
       if (dist <= 6) {
         this.clickTarget = null;
-        return { dx: 0, dy: 0, moving: false, facing: player.facing };
+      } else {
+        // Gentle arrival slowdown within 32px of target
+        const easeFactor = dist < 32 ? Math.max(0.35, dist / 32) : 1;
+        targetVx = (tx / dist) * this.speed * easeFactor;
+        targetVy = (ty / dist) * this.speed * easeFactor;
+        hasInput = true;
       }
-      const step = Math.min(dist, this.speed * dtSeconds);
-      const nx = (tx / dist) * step;
-      const ny = (ty / dist) * step;
-      const facing =
-        Math.abs(tx) > Math.abs(ty)
-          ? (tx > 0 ? 'right' : 'left')
-          : (ty > 0 ? 'down' : 'up');
-      return { dx: nx, dy: ny, moving: true, facing };
     }
 
-    return { dx: 0, dy: 0, moving: false, facing: player.facing };
+    const blend = 1 - Math.exp(-(hasInput ? 16 : 14) * dtSeconds);
+    this.vx += (targetVx - this.vx) * blend;
+    this.vy += (targetVy - this.vy) * blend;
+
+    const speedMag = Math.hypot(this.vx, this.vy);
+    if (speedMag < 3 && !hasInput) {
+      this.vx = 0;
+      this.vy = 0;
+      return { dx: 0, dy: 0, moving: false, speedRatio: 0, facing: player.facing };
+    }
+
+    const speedRatio = Math.min(1, speedMag / this.speed);
+    const facing =
+      Math.abs(this.vx) > Math.abs(this.vy)
+        ? (this.vx > 0 ? 'right' : 'left')
+        : (this.vy > 0 ? 'down' : 'up');
+
+    return {
+      dx: this.vx * dtSeconds,
+      dy: this.vy * dtSeconds,
+      moving: speedMag >= 8,
+      speedRatio,
+      facing
+    };
   }
 }
