@@ -191,6 +191,87 @@ function makePhotoTexture(blinking = false) {
   return tex;
 }
 
+function makeWallTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#c8c2ba');
+  g.addColorStop(0.7, '#b5ada3');
+  g.addColorStop(1, '#8c8379');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle plaster speckle
+  for (let i = 0; i < 900; i++) {
+    const x = (i * 197) % 512;
+    const y = (i * 313) % 512;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(18,14,12,0.04)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeKeyboardTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c8bea9';
+  ctx.fillRect(0, 0, 256, 96);
+  ctx.fillStyle = '#ebe3d0';
+  for (let r = 0; r < 5; r++) {
+    for (let col = 0; col < 15; col++) {
+      if (r === 4 && col >= 4 && col <= 10) {
+        if (col === 4) ctx.fillRect(10 + col * 16, 10 + r * 16, 106, 12);
+        continue;
+      }
+      ctx.fillRect(10 + col * 16, 10 + r * 16, 12, 12);
+      ctx.strokeStyle = 'rgba(72, 62, 50, 0.35)';
+      ctx.strokeRect(10 + col * 16, 10 + r * 16, 12, 12);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeStarChartTexture() {
+  const c = document.createElement('canvas');
+  c.width = 192;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#141e33';
+  ctx.fillRect(0, 0, 192, 256);
+  ctx.strokeStyle = '#6f87b0';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(8, 8, 176, 240);
+
+  // Constellation lines + Vega bright star
+  const pts = [[46, 78], [88, 62], [116, 96], [142, 64], [96, 134], [64, 170]];
+  ctx.strokeStyle = 'rgba(170, 202, 245, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.stroke();
+
+  pts.forEach(([x, y], i) => {
+    ctx.fillStyle = i === 1 ? '#ffe9a8' : '#dbe8ff';
+    ctx.beginPath();
+    ctx.arc(x, y, i === 1 ? 4.2 : 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#d4e2f8';
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText('LYRA // VEGA', 24, 224);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeCrtTexture(lit = false) {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -208,8 +289,8 @@ function makeCrtTexture(lit = false) {
     ctx.fill();
   } else {
     const g = ctx.createLinearGradient(0, 0, 0, 192);
-    g.addColorStop(0, '#163029');
-    g.addColorStop(1, '#0d1d19');
+    g.addColorStop(0, '#18382f');
+    g.addColorStop(1, '#0d1f1a');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 192);
     ctx.fillStyle = '#97ebb9';
@@ -220,6 +301,8 @@ function makeCrtTexture(lit = false) {
     ctx.fillText('STANDBY LIGHT ACTIVE', 22, 86);
     ctx.fillStyle = '#f6df97';
     ctx.fillText('> PRESS [E] TO BOOT', 22, 122);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    for (let y = 0; y < 192; y += 4) ctx.fillRect(0, y, 256, 1);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -320,6 +403,26 @@ export class RoomScene3D {
     };
   }
 
+  triggerOpeningSweep() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fromPos = new THREE.Vector3(-2.35, 2.35, 1.55);
+    const fromTarget = new THREE.Vector3(-2.95, 1.62, -2.05);
+    this.camera.position.copy(fromPos);
+    this.camTarget.copy(fromTarget);
+    this.zoomAnim = {
+      start: performance.now(),
+      duration: 1750,
+      fromPos,
+      fromTarget,
+      toPos: new THREE.Vector3(0, 3.12, 4.35),
+      toTarget: new THREE.Vector3(0, 0.88, -0.5),
+      done: false,
+      onDone: () => {
+        this.zoomAnim = null;
+      }
+    };
+  }
+
   screenToWorld(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(
@@ -379,8 +482,12 @@ export class RoomScene3D {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    this.wallMat = new THREE.MeshStandardMaterial({ color: '#473e39', roughness: 0.9 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: '#2d231d', roughness: 0.75 });
+    this.wallMat = new THREE.MeshStandardMaterial({
+      color: '#473e39',
+      map: makeWallTexture(),
+      roughness: 0.92
+    });
+    const trimMat = new THREE.MeshStandardMaterial({ color: '#2d231d', roughness: 0.72 });
 
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(11.4, 3.6, 0.16), this.wallMat);
     backWall.position.set(0, 1.8, -2.35);
@@ -444,6 +551,31 @@ export class RoomScene3D {
     const photoFace = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.46), this.photoMat);
     photoFace.position.set(-1.15, 1.85, -2.21);
     this.scene.add(photoFace);
+
+    // Pinned Observatory Star Chart poster & diagonal window moonlight shaft
+    const poster = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.54, 0.72),
+      new THREE.MeshBasicMaterial({ map: makeStarChartTexture() })
+    );
+    poster.position.set(-0.22, 1.92, -2.24);
+    poster.rotation.z = 0.03;
+    this.scene.add(poster);
+
+    const moonShaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 1.35, 3.3, 18, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: '#8cb8f5',
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    moonShaft.position.set(-2.5, 1.05, -0.75);
+    moonShaft.rotation.x = 0.55;
+    moonShaft.rotation.z = -0.32;
+    this.scene.add(moonShaft);
   }
 
   _buildFurniture() {
@@ -474,20 +606,28 @@ export class RoomScene3D {
       deskGroup.add(leg);
     });
 
-    // PC Tower + amber standby LED
+    // PC Tower + optical/floppy drive bays + amber standby LED
     const tower = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.54), beigeMat);
     tower.position.set(-0.78, 1.09, -0.08);
     tower.castShadow = true;
     deskGroup.add(tower);
 
+    const cdBay = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.02), darkPlastic);
+    cdBay.position.set(-0.78, 1.29, 0.19);
+    deskGroup.add(cdBay);
+
+    const floppySlot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.024, 0.02), darkPlastic);
+    floppySlot.position.set(-0.78, 1.19, 0.19);
+    deskGroup.add(floppySlot);
+
     const led = new THREE.Mesh(
       new THREE.SphereGeometry(0.018, 8, 8),
       new THREE.MeshBasicMaterial({ color: '#ffb84d' })
     );
-    led.position.set(-0.78, 1.24, 0.2);
+    led.position.set(-0.78, 1.08, 0.2);
     deskGroup.add(led);
 
-    // CRT Monitor + neck stand + screen
+    // CRT Monitor + dark recessed inner bezel + sticky note + screen
     const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.34), beigeMat);
     monitorStand.position.set(0.02, 0.85, -0.1);
     deskGroup.add(monitorStand);
@@ -497,17 +637,32 @@ export class RoomScene3D {
     monitor.castShadow = true;
     deskGroup.add(monitor);
 
+    const crtRecess = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.49, 0.03), darkPlastic);
+    crtRecess.position.set(0.02, 1.16, 0.155);
+    deskGroup.add(crtRecess);
+
+    const stickyBezel = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.11, 0.11),
+      new THREE.MeshBasicMaterial({ color: '#f4dc8c' })
+    );
+    stickyBezel.position.set(0.32, 1.38, 0.165);
+    stickyBezel.rotation.z = -0.08;
+    deskGroup.add(stickyBezel);
+
     const monitorBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.2), beigeMat);
     monitorBack.position.set(0.02, 1.15, -0.36);
     deskGroup.add(monitorBack);
 
     this.crtMat = new THREE.MeshBasicMaterial({ map: this.textures.crtOff });
     const crtFace = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.44), this.crtMat);
-    crtFace.position.set(0.02, 1.16, 0.17);
+    crtFace.position.set(0.02, 1.16, 0.175);
     deskGroup.add(crtFace);
 
-    // Keyboard & Mouse
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.035, 0.22), beigeMat);
+    // Keyboard with individual keycap texture & Mouse
+    const kb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.64, 0.035, 0.22),
+      [beigeMat, beigeMat, new THREE.MeshStandardMaterial({ map: makeKeyboardTexture(), roughness: 0.65 }), beigeMat, beigeMat, beigeMat]
+    );
     kb.position.set(0.02, 0.83, 0.29);
     deskGroup.add(kb);
 
@@ -537,6 +692,20 @@ export class RoomScene3D {
     );
     lampShade.position.set(0.8, 1.28, -0.13);
     deskGroup.add(lampShade);
+
+    const lampCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.58, 0.54, 20, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: '#ffd085',
+        transparent: true,
+        opacity: 0.075,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    lampCone.position.set(0.8, 1.02, -0.13);
+    deskGroup.add(lampCone);
 
     this.scene.add(deskGroup);
 
@@ -608,9 +777,35 @@ export class RoomScene3D {
     mug.position.set(-1.66, 0.685, -1.32);
     this.scene.add(mug);
 
-    const alarmClock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.08), darkPlastic);
+    const mugHandle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.036, 0.01, 8, 14, Math.PI),
+      new THREE.MeshStandardMaterial({ color: '#e08f9a', roughness: 0.38 })
+    );
+    mugHandle.position.set(-1.605, 0.685, -1.32);
+    mugHandle.rotation.z = -Math.PI / 2;
+    this.scene.add(mugHandle);
+
+    this.steamPuffs = [];
+    for (let s = 0; s < 3; s++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022 + s * 0.008, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#f5efe6', transparent: true, opacity: 0.22 - s * 0.05, depthWrite: false })
+      );
+      puff.position.set(-1.66, 0.78 + s * 0.07, -1.32);
+      this.scene.add(puff);
+      this.steamPuffs.push(puff);
+    }
+
+    const alarmClock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.085, 0.085), darkPlastic);
     alarmClock.position.set(-1.46, 0.66, -1.38);
     this.scene.add(alarmClock);
+
+    const clockLedFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.11, 0.042),
+      new THREE.MeshBasicMaterial({ color: '#e65a50' })
+    );
+    clockLedFace.position.set(-1.46, 0.664, -1.335);
+    this.scene.add(clockLedFace);
 
     // Bookshelf, Books & Swaying Paper Lantern
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.96, 0.56), woodDark);
@@ -628,9 +823,16 @@ export class RoomScene3D {
       this.scene.add(book);
     });
 
+    this.lanternCord = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.9, 6),
+      darkPlastic
+    );
+    this.lanternCord.position.set(3.15, 2.75, -1.38);
+    this.scene.add(this.lanternCord);
+
     this.lanternMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.17, 18, 14),
-      new THREE.MeshStandardMaterial({ color: '#ffe088', emissive: '#e09d38', emissiveIntensity: 0.9, roughness: 0.45 })
+      new THREE.MeshStandardMaterial({ color: '#ffe088', emissive: '#e09d38', emissiveIntensity: 0.95, roughness: 0.45 })
     );
     this.lanternMesh.position.set(3.15, 2.15, -1.38);
     this.scene.add(this.lanternMesh);
@@ -726,6 +928,20 @@ export class RoomScene3D {
     hair.position.set(0, 1.34, -0.01);
     this.upperBody.add(hair);
 
+    const collar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.05, 0.22),
+      new THREE.MeshStandardMaterial({ color: '#d8cfb8', roughness: 0.85 })
+    );
+    collar.position.set(0, 1.05, 0.02);
+    this.upperBody.add(collar);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: '#1a1b22' });
+    [-0.06, 0.06].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.036, 0.02), eyeMat);
+      eye.position.set(ex, 1.22, 0.145);
+      this.upperBody.add(eye);
+    });
+
     this.dhruvGroup.add(this.upperBody);
     this.scene.add(this.dhruvGroup);
   }
@@ -779,7 +995,15 @@ export class RoomScene3D {
     this.chairGroup.position.x += (targetChairX - this.chairGroup.position.x) * chairLerp;
     this.chairGroup.position.z += (targetChairZ - this.chairGroup.position.z) * chairLerp;
 
-    // Gentle lantern glow sway
+    // Subtle chai mug steam & lantern sway
+    if (this.steamPuffs) {
+      this.steamPuffs.forEach((puff, idx) => {
+        const phase = (timeSec * 0.45 + idx * 0.33) % 1;
+        puff.position.y = 0.77 + phase * 0.24;
+        puff.position.x = -1.66 + Math.sin(timeSec * 1.6 + idx) * 0.015;
+        puff.material.opacity = (1 - phase) * 0.22;
+      });
+    }
     this.lanternMesh.position.y = 2.15 + Math.sin(timeSec * 1.4) * 0.014;
 
     // Dhruv 3D position, smooth shortest-angle yaw turn & articulated walk animation

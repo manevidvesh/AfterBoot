@@ -112,6 +112,7 @@ export class PlayerController {
     if (firstRoomVisit) {
       this.state.openingSeen = true;
       this.onSave();
+      this.scene?.triggerOpeningSweep?.();
       this.commandManager.showSystemWelcomeThenObjective();
       const whisper = document.getElementById('room-whisper-toast');
       if (whisper) {

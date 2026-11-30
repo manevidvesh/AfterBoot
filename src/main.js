@@ -14,6 +14,7 @@ import { GlitchEngine } from './engines/GlitchEngine.js';
 
 import { mountMainMenu } from './components/MainMenu.js';
 import { mountIntroScreen } from './components/IntroScreen.js';
+import { mountOpeningCutscene } from './components/OpeningCutscene.js';
 import { PlayerController } from './components/PlayerController.js';
 import { mountComputerTransition } from './components/ComputerTransition.js';
 import { Desktop } from './components/Desktop.js';
@@ -402,7 +403,6 @@ function stopActiveLoops() {
 function resetEntireGame() {
   stopActiveLoops();
   state = SaveSystem.resetForNewGame(state);
-  state.introCompleted = true;
   commandManager.state = state;
   commandManager.welcomeActive = false;
   commandManager.glitchOverrideText = null;
@@ -410,8 +410,17 @@ function resetEntireGame() {
   weirdFlags = { phantomFolderVisible: false, briefLastRecording: false };
   chatBannerOverride = null;
   document.body.setAttribute('data-stage', '1');
+  glitchEngine.setIntensity(0.05);
   persist();
-  mountRoomEnvironment();
+  mountOpeningCutscene(rootEl, {
+    state,
+    onComplete: () => {
+      state.introCompleted = true;
+      glitchEngine.setIntensityForStage(state.stage);
+      persist();
+      mountRoomEnvironment();
+    }
+  });
 }
 
 function returnToMainMenu() {
@@ -718,10 +727,16 @@ function launchIntroOpening() {
       persist();
     },
     onEnterRoom: () => {
-      state.introCompleted = true;
-      glitchEngine.setIntensityForStage(state.stage);
-      persist();
-      mountRoomEnvironment();
+      glitchEngine.setIntensity(0.05);
+      mountOpeningCutscene(rootEl, {
+        state,
+        onComplete: () => {
+          state.introCompleted = true;
+          glitchEngine.setIntensityForStage(state.stage);
+          persist();
+          mountRoomEnvironment();
+        }
+      });
     }
   });
 }
