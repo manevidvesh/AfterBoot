@@ -22,9 +22,10 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
   rootEl.innerHTML = `
     <div class="intro-stage" id="intro-stage">
       <div class="intro-crt-glow"></div>
+      <div class="intro-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
       <div class="intro-topbar">
-        <span>AFTERBOOT_TERMINAL // HTTP 404</span>
+        <span style="display:inline-flex; align-items:center; gap:6px;"><span class="intro-live-dot is-404" aria-hidden="true"></span>AFTERBOOT_TERMINAL // HTTP 404</span>
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="retro-btn intro-topbar-btn" id="intro-mute-btn" aria-label="Toggle audio mute" aria-pressed="${state.muted ? 'true' : 'false'}">${state.muted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON'}</button>
           <a href="/" class="retro-btn intro-topbar-btn" style="text-decoration:none;">HOME (/)</a>
@@ -65,7 +66,7 @@ export function mountIntroScreen(rootEl, { state, hasSave = false, glitchEngine,
           </div>
 
           <div class="window-statusbar">
-            <span class="win-status-left">404 Not Found — bedroom memory active</span>
+            <span class="win-status-left"><span class="intro-standby-dot" aria-hidden="true"></span>404 Not Found — bedroom memory active</span>
             <span class="win-status-right">AfterBootOS</span>
           </div>
         </section>
