@@ -86,7 +86,7 @@ export class PlayerController {
         </div>
 
         ${firstRoomVisit ? `
-          <div id="room-whisper-toast" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); font-family:var(--font-hand); font-size:15px; color:#e6decb; background:rgba(12,15,22,0.82); padding:8px 16px; border:1px solid rgba(232,199,136,0.3); pointer-events:none; transition:opacity 1s ease; z-index:7400;">
+          <div id="room-whisper-toast" class="room-whisper-toast">
             "Some days are just not worth remembering."
           </div>
         ` : ''}
@@ -350,6 +350,32 @@ export class PlayerController {
         return;
       }
 
+      const startPowerOn = () => {
+        this.commandManager.completeCommand('cmd_turn_on_computer');
+        this.movement.setEnabled(false);
+        this.player.facing = 'up';
+        SoundEngine.init();
+        this.scene?.setPowerPhase?.('reach');
+        SoundEngine.playClick();
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.setTimeout(() => {
+          this.scene?.setPowerPhase?.('warming');
+          SoundEngine.playIntroBoot();
+          window.setTimeout(() => {
+            if (this.scene?.triggerZoomToComputer) {
+              this.scene.triggerZoomToComputer(() => {
+                this.unmount();
+                this.onTriggerComputerPower();
+              });
+            } else {
+              this.unmount();
+              this.onTriggerComputerPower();
+            }
+          }, reduced ? 80 : 420);
+        }, reduced ? 60 : 340);
+      };
+
       if (!this.state.roomComputerInspected) {
         this.state.roomTableReached = true;
         this.state.roomComputerInspected = true;
@@ -360,23 +386,7 @@ export class PlayerController {
           text: 'My old 2003 computer... buried under dust. Strange. The amber standby light is already warm.',
           actions: [
             { label: 'Keep Looking Around', primary: false, onClick: () => {} },
-            {
-              label: 'Press Power Button',
-              primary: true,
-              onClick: () => {
-                this.commandManager.completeCommand('cmd_turn_on_computer');
-                this.movement.setEnabled(false);
-                if (this.scene?.triggerZoomToComputer) {
-                  this.scene.triggerZoomToComputer(() => {
-                    this.unmount();
-                    this.onTriggerComputerPower();
-                  });
-                } else {
-                  this.unmount();
-                  this.onTriggerComputerPower();
-                }
-              }
-            }
+            { label: 'Press Power Button', primary: true, onClick: startPowerOn }
           ]
         });
         return;
@@ -388,23 +398,7 @@ export class PlayerController {
         text: "That thing hasn't been turned on in years. The power switch sits right below the monitor.",
         actions: [
           { label: 'Wait', primary: false, onClick: () => {} },
-          {
-            label: 'Turn On Computer',
-            primary: true,
-            onClick: () => {
-              this.commandManager.completeCommand('cmd_turn_on_computer');
-              this.movement.setEnabled(false);
-              if (this.scene?.triggerZoomToComputer) {
-                this.scene.triggerZoomToComputer(() => {
-                  this.unmount();
-                  this.onTriggerComputerPower();
-                });
-              } else {
-                this.unmount();
-                this.onTriggerComputerPower();
-              }
-            }
-          }
+          { label: 'Turn On Computer', primary: true, onClick: startPowerOn }
         ]
       });
       return;

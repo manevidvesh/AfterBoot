@@ -12,8 +12,8 @@ export const ROOM_BOUNDS = {
 };
 
 export const PLAYER_START = {
-  x: 475,
-  y: 470,
+  x: 395,
+  y: 465,
   facing: 'up'
 };
 
