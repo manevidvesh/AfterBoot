@@ -243,9 +243,9 @@ export const TRACKS = [
     ]
   },
   {
-    id: 'observatory_bside',
+    id: 'hilltop_wind',
     filename: '05_observatory_hill_wind.wav',
-    title: 'Observatory Hill (B-Side)',
+    title: 'Observatory Hill (Night Tape)',
     duration: 22,
     mood: 'night',
     unlockedBy: 'song_id',

@@ -58,4 +58,4 @@ Then visit `http://127.0.0.1:4173` (or test a missing route like `http://127.0.0
   - System chimes, UI clicks, CRT hum, rain ambience, and voice-note synth effects are generated locally via the Web Audio API (`src/engines/SoundEngine.js`).
   - `assets/audio/paper_lanterns.ogg`: Erik Satie — *Gymnopédie No. 1 (Lent et douloureux)*, Public Domain recording performed by Robin Alciatore (via Wikimedia Commons).
   - `assets/audio/paper_lanterns_alt.ogg`: Erik Satie — *Gnossienne No. 1*, Public Domain recording performed by La Pianista (via Wikimedia Commons).
-  - `assets/audio/rain_on_tin_roof.mp3`, `assets/audio/observatory_bside.mp3`, and `assets/audio/ending_star.m4a`: Free-to-use instrumental tracks provided by the team and mapped via `AUDIO_ASSET_PATHS` in `src/engines/SoundEngine.js`.
+  - `assets/audio/rain_on_tin_roof.mp3`, `assets/audio/hilltop_wind.mp3`, and `assets/audio/ending_star.m4a`: Free-to-use instrumental tracks provided by the team and mapped via `AUDIO_ASSET_PATHS` in `src/engines/SoundEngine.js`.

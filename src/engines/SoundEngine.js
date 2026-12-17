@@ -8,7 +8,7 @@ export const AUDIO_ASSET_PATHS = {
   rain_on_tin_roof: '/assets/audio/rain_on_tin_roof.mp3',
   voice_note_tea: null,
   corrupted_track: '/assets/audio/paper_lanterns_alt.ogg',
-  observatory_bside: '/assets/audio/observatory_bside.mp3',
+  hilltop_wind: '/assets/audio/hilltop_wind.mp3',
   tara_last_recording: null,
   ending_star: '/assets/audio/ending_star.m4a'
 };
@@ -278,7 +278,7 @@ class SoundEngineClass {
       rain_on_tin_roof: [261.63, 311.13, 392.0, 349.23],
       voice_note_tea: [293.66, 329.63, 349.23, 329.63],
       corrupted_track: [329.63, 392.0, 311.13, 440.0],
-      observatory_bside: [261.63, 392.0, 493.88, 523.25],
+      hilltop_wind: [261.63, 392.0, 493.88, 523.25],
       tara_last_recording: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63]
     };
 

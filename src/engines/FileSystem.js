@@ -134,7 +134,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
         'trk_rain',
         'trk_voice',
         'trk_corrupted',
-        ...(state.completedPuzzles.includes('song_id') ? ['trk_bside'] : []),
+        ...(state.completedPuzzles.includes('song_id') ? ['trk_hilltop'] : []),
         'pic_bench_in_music',
         ...(weirdFlags.briefLastRecording ? ['trk_ghost_last'] : [])
       ]
@@ -149,7 +149,7 @@ export function buildFileSystemTree(state, weirdFlags = {}) {
       trackId: 'corrupted_track',
       icon: 'audio'
     },
-    trk_bside: { id: 'trk_bside', name: '05_observatory_hill_wind.wav', kind: 'audio', trackId: 'observatory_bside', icon: 'audio' },
+    trk_hilltop: { id: 'trk_hilltop', name: '05_observatory_hill_wind.wav', kind: 'audio', trackId: 'hilltop_wind', icon: 'audio' },
     pic_bench_in_music: { id: 'pic_bench_in_music', name: 'bench_at_dusk.pic', kind: 'photo', photoId: 'bench_at_dusk', icon: 'photo' },
     trk_ghost_last: { id: 'trk_ghost_last', name: 'TARA_LAST_RECORDING.wav', kind: 'ghost_audio', icon: 'audio_weird' },
 
