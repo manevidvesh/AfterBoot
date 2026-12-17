@@ -62,7 +62,12 @@ export class RoomScene3D {
     this.walkBlend = 0;
     this.powerPhase = 'idle';
     this.powerArmBlend = 0;
+    this.powerWindBlend = 0;
     this.crtWarmBlend = 0;
+    this.chairVelX = 0;
+    this.chairVelZ = 0;
+    this.lanternAngle = 0;
+    this.lanternVel = 0;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.raycaster = new THREE.Raycaster();
@@ -338,6 +343,8 @@ export class RoomScene3D {
 
     const warmingTarget = this.powerPhase === 'warming' ? 1 : 0;
     this.crtWarmBlend += (warmingTarget - this.crtWarmBlend) * (1 - Math.exp(-8 * dt));
+    this.ambient.intensity = 0.86 - 0.24 * this.crtWarmBlend;
+    this.hemi.intensity = 0.65 - 0.17 * this.crtWarmBlend;
 
     if (this.standbyLedMat && this.monitorLedMat) {
       if (computerOn || this.powerPhase === 'warming') {
@@ -361,9 +368,19 @@ export class RoomScene3D {
       this.crtGlow.intensity = 0.14 + 0.05 * Math.sin(animSec * 1.8);
     }
 
-    const chairLerp = 1 - Math.exp(-5 * dt);
-    this.chairGroup.position.x += ((chairDisplaced ? 0.32 : 0.64) - this.chairGroup.position.x) * chairLerp;
-    this.chairGroup.position.z += ((chairDisplaced ? -0.18 : -0.35) - this.chairGroup.position.z) * chairLerp;
+    const targetChairX = chairDisplaced ? 0.32 : 0.64;
+    const targetChairZ = chairDisplaced ? -0.18 : -0.35;
+    if (this.reducedMotion) {
+      this.chairGroup.position.x = targetChairX;
+      this.chairGroup.position.z = targetChairZ;
+    } else {
+      const k = 76;
+      const damp = 10.5;
+      this.chairVelX += ((targetChairX - this.chairGroup.position.x) * k - this.chairVelX * damp) * dt;
+      this.chairVelZ += ((targetChairZ - this.chairGroup.position.z) * k - this.chairVelZ * damp) * dt;
+      this.chairGroup.position.x += this.chairVelX * dt;
+      this.chairGroup.position.z += this.chairVelZ * dt;
+    }
 
     if (this.steamPuffs && !this.reducedMotion) {
       this.steamPuffs.forEach((puff, idx) => {
@@ -374,6 +391,12 @@ export class RoomScene3D {
       });
     }
     this.lanternMesh.position.y = 2.15 + Math.sin(animSec * 1.4) * 0.014;
+    if (!this.reducedMotion) {
+      const swayDrive = Math.sin(animSec * 1.1) * 0.018 + (this.powerPhase === 'warming' ? 0.025 : 0);
+      this.lanternVel += ((swayDrive - this.lanternAngle) * 18 - this.lanternVel * 4.2) * dt;
+      this.lanternAngle += this.lanternVel * dt;
+      this.lanternMesh.rotation.z = this.lanternAngle;
+    }
     const subtleFlicker = !this.reducedMotion && Math.sin(timeSec * 0.29) > 0.992 ? 0.89 : 1;
     this.deskLamp.intensity = (3.08 + Math.sin(animSec * 1.9) * 0.05) * subtleFlicker;
 
@@ -404,22 +427,30 @@ export class RoomScene3D {
     const idleFactor = 1 - this.walkBlend;
     const idleBreath = Math.sin(animSec * 1.9) * 0.011 * idleFactor;
 
-    this.powerArmBlend += ((this.powerPhase === 'reach' ? 1 : 0) - this.powerArmBlend) * (1 - Math.exp(-12 * dt));
+    this.powerWindBlend += ((this.powerPhase === 'windup' ? 1 : 0) - this.powerWindBlend) * (1 - Math.exp(-16 * dt));
+    this.powerArmBlend += ((this.powerPhase === 'reach' ? 1 : 0) - this.powerArmBlend) * (1 - Math.exp(-14 * dt));
 
     this.leftHip.rotation.x = swing;
     this.rightHip.rotation.x = -swing;
-    this.leftShoulder.rotation.x = -swing * 0.72 + Math.sin(animSec * 1.3) * 0.025 * idleFactor;
+    this.leftShoulder.rotation.x =
+      (-swing * 0.72 + Math.sin(animSec * 1.3) * 0.025 * idleFactor) - 0.1 * this.powerWindBlend;
     this.rightShoulder.rotation.x =
-      (swing * 0.72 - Math.sin(animSec * 1.3) * 0.025 * idleFactor) * (1 - this.powerArmBlend) -
-      0.88 * this.powerArmBlend;
-    this.upperBody.position.y = strideBob + idleBreath;
-    this.upperBody.rotation.x = 0.045 * this.walkBlend + 0.03 * this.powerArmBlend;
-    this.upperBody.rotation.y = Math.cos(player.stepPhase * 1.15) * 0.045 * this.walkBlend;
+      (swing * 0.72 - Math.sin(animSec * 1.3) * 0.025 * idleFactor) * Math.max(0, 1 - this.powerArmBlend - this.powerWindBlend) +
+      0.28 * this.powerWindBlend -
+      0.92 * this.powerArmBlend;
+    this.upperBody.position.y = strideBob + idleBreath + 0.012 * this.powerWindBlend;
+    this.upperBody.rotation.x =
+      0.045 * this.walkBlend - 0.04 * this.powerWindBlend + 0.04 * this.powerArmBlend;
+    this.upperBody.rotation.y =
+      Math.cos(player.stepPhase * 1.15) * 0.045 * this.walkBlend -
+      0.06 * this.powerWindBlend +
+      0.04 * this.powerArmBlend;
 
     if (this.headGroup) {
       const lookPC = nearestObj?.id === 'study_table' || this.powerPhase !== 'idle' ? 0.06 : 0;
       this.headGroup.rotation.y = Math.sin(animSec * 0.62) * 0.08 * idleFactor;
-      this.headGroup.rotation.x = Math.sin(animSec * 0.95) * 0.028 * idleFactor + lookPC;
+      this.headGroup.rotation.x =
+        Math.sin(animSec * 0.95) * 0.028 * idleFactor + lookPC - 0.04 * this.powerWindBlend;
     }
 
     this.dust.position.y = Math.sin(animSec * 0.6) * 0.04;

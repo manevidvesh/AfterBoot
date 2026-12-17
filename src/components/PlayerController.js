@@ -355,25 +355,40 @@ export class PlayerController {
         this.movement.setEnabled(false);
         this.player.facing = 'up';
         SoundEngine.init();
-        this.scene?.setPowerPhase?.('reach');
-        SoundEngine.playClick();
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.setTimeout(() => {
+        if (reduced) {
           this.scene?.setPowerPhase?.('warming');
+          SoundEngine.playClick();
           SoundEngine.playIntroBoot();
           window.setTimeout(() => {
-            if (this.scene?.triggerZoomToComputer) {
-              this.scene.triggerZoomToComputer(() => {
+            this.unmount();
+            this.onTriggerComputerPower();
+          }, 90);
+          return;
+        }
+
+        // Anticipation wind-up before reaching for the power switch
+        this.scene?.setPowerPhase?.('windup');
+        window.setTimeout(() => {
+          this.scene?.setPowerPhase?.('reach');
+          SoundEngine.playClick();
+          window.setTimeout(() => {
+            this.scene?.setPowerPhase?.('warming');
+            SoundEngine.playIntroBoot();
+            window.setTimeout(() => {
+              if (this.scene?.triggerZoomToComputer) {
+                this.scene.triggerZoomToComputer(() => {
+                  this.unmount();
+                  this.onTriggerComputerPower();
+                });
+              } else {
                 this.unmount();
                 this.onTriggerComputerPower();
-              });
-            } else {
-              this.unmount();
-              this.onTriggerComputerPower();
-            }
-          }, reduced ? 80 : 420);
-        }, reduced ? 60 : 340);
+              }
+            }, 440);
+          }, 310);
+        }, 190);
       };
 
       if (!this.state.roomComputerInspected) {
