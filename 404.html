@@ -6,10 +6,7 @@
   <title>AfterBoot // 404 — Page Not Found</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231b2130'/%3E%3Crect x='4' y='5' width='24' height='17' rx='2' fill='%23dfd4be' stroke='%234c4138' stroke-width='2'/%3E%3Crect x='7' y='8' width='18' height='11' fill='%2326384d'/%3E%3Ccircle cx='16' cy='13.5' r='2.5' fill='%23f6e2a5'/%3E%3Crect x='10' y='24' width='12' height='3' fill='%23bfb49f'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/src/styles/tokens.css" />
-  <link rel="stylesheet" href="/src/styles/desktop.css" />
   <link rel="stylesheet" href="/src/styles/windows.css" />
-  <link rel="stylesheet" href="/src/styles/sequences.css" />
-  <link rel="stylesheet" href="/src/styles/room.css" />
   <link rel="stylesheet" href="/src/styles/intro.css" />
   <link rel="stylesheet" href="/src/styles/glitch.css" />
 </head>
@@ -26,8 +23,8 @@
           <section class="intro-window retro-panel" aria-label="404 Page Not Found">
             <div class="window-titlebar">
               <div class="window-title-left">
-                <span>⚠️</span>
-                <span class="window-title-text">AfterBootOS — HTTP 404</span>
+                <span>🖥️</span>
+                <span class="window-title-text">AfterBootOS — 404 Page Not Found</span>
               </div>
               <div class="window-controls" aria-hidden="true">
                 <span class="retro-btn win-ctrl-btn">_</span>
@@ -35,17 +32,18 @@
               </div>
             </div>
             <div class="intro-window-body">
-              <div class="intro-eyebrow">ARCHIVE ERROR // STATUS 404</div>
+              <div class="intro-eyebrow">HTTP 404 // PAGE NOT FOUND</div>
               <h1 class="intro-window-title">404 — Page Not Found</h1>
+              <div class="intro-subtitle">Ready to be Dhruv?</div>
               <div class="intro-story-box retro-inset">
-                <p>This route does not exist on AfterBoot. Scanning unindexed sectors...</p>
+                <p>This route does not exist on AfterBoot — only an unplugged 2004 bedroom PC still humming in the dark.</p>
               </div>
               <div class="intro-btn-row">
                 <a href="/" class="retro-btn primary intro-action-btn">← Return Home (/)</a>
               </div>
             </div>
             <div class="window-statusbar">
-              <span class="win-status-left"><span class="intro-standby-dot" aria-hidden="true"></span>Recovering lost memory sector...</span>
+              <span class="win-status-left"><span class="intro-standby-dot" aria-hidden="true"></span>404 Not Found — amber standby LED warm</span>
               <span class="win-status-right">AfterBootOS</span>
             </div>
           </section>
@@ -60,6 +58,6 @@
   <script>
     window.__IS_404_PAGE__ = true;
   </script>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/entry404.js"></script>
 </body>
 </html>

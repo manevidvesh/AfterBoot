@@ -782,7 +782,22 @@ function showMainMenu() {
   });
 }
 
+export function bootFrom404Entry({ mode = 'new', muted = true } = {}) {
+  state = SaveSystem.load();
+  state.muted = Boolean(muted);
+  SoundEngine.setVolume(state.volume);
+  SoundEngine.setMuted(state.muted);
+  persist();
+
+  if (mode === 'continue' && SaveSystem.hasSavedGame()) {
+    resumeFromCheckpoint();
+  } else {
+    resetEntireGame();
+  }
+}
+
 function startAppFlow() {
+  if (window.__AFTERBOOT_LAZY_BOOT__) return;
   showMainMenu();
 }
 
