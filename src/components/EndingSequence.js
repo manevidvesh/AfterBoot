@@ -55,18 +55,24 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
     finish();
   });
 
-  const walkDuration = 2600;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const walkDuration = reducedMotion ? 300 : 2800;
+  let lastNow = performance.now();
   const loop = (now) => {
     if (finished) return;
     const elapsed = now - startTime;
+    const dtSec = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+    lastNow = now;
     const t = Math.min(1, elapsed / walkDuration);
     const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    const speedRatio = t < 1 ? Math.sin(Math.PI * t) : 0;
 
     player.x = 520 + (245 - 520) * ease;
     player.y = 360 + (280 - 360) * ease;
     player.facing = t < 0.78 ? 'left' : 'up';
     player.moving = t < 0.96;
-    player.stepPhase = elapsed * 0.009;
+    player.speedRatio = speedRatio;
+    player.stepPhase += dtSec * (3.2 + 9.2 * speedRatio);
 
     scene.render({
       player,
@@ -75,17 +81,20 @@ export async function mountWalkToWindowCutscene(root, { onComplete }) {
       highlightComputer: false,
       computerOn: false,
       photoBlink: false,
-      chairDisplaced: false,
+      chairDisplaced: t > 0.05,
       timeSec: elapsed / 1000
     });
 
     if (t >= 1 && !zoomTriggered) {
       zoomTriggered = true;
-      if (scene.triggerZoomToWindow) {
-        scene.triggerZoomToWindow(finish);
-      } else {
-        window.setTimeout(finish, 450);
-      }
+      window.setTimeout(() => {
+        if (finished) return;
+        if (scene.triggerZoomToWindow) {
+          scene.triggerZoomToWindow(finish);
+        } else {
+          finish();
+        }
+      }, reducedMotion ? 80 : 280);
     }
 
     rafId = requestAnimationFrame(loop);

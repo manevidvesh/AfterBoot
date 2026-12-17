@@ -139,6 +139,10 @@ export class RoomScene3D {
   }
 
   triggerZoomToWindow(onDone) {
+    if (this.reducedMotion) {
+      onDone?.();
+      return;
+    }
     this.zoomAnim = {
       start: performance.now(),
       duration: 950,
